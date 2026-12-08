@@ -37,6 +37,9 @@ By mode and the `plan_by_default` setting:
 | planning | false | `[ ]` with a `[needs-plan]` tag |
 | implementation | true | `[p]`, or `[ ]` with a `[skip-plan]` or `[plan-approved]` tag |
 | implementation | false | `[ ]` without a `[needs-plan]` tag |
+| implementation-review | either | `[>]` |
+
+`[>]` is both In Progress and In Review, and the file has no assignees. The backend is single-user, so an implementer looking for items in implementation review is not working on any of them: every `[>]` line it sees is waiting on review.
 
 ## Claiming an item
 
@@ -45,7 +48,7 @@ By mode and the `plan_by_default` setting:
 3. Flip its checkbox: to `[~]` (planning mode) or `[>]` (implementation mode).
 4. The item text (minus checkbox, id, and tags) is the issue summary; there is no separate description.
 
-This backend is single-user, so no race verification is needed.
+With a key, skip steps 1–2 and take that item. This backend is single-user, so no race verification is needed.
 
 ## Creating an item
 

@@ -1,6 +1,6 @@
 ---
 name: implement-next
-description: Run one implementation iteration of the microfactory — claim the next implementation-eligible issue from the configured backend, follow its approved plan (or, with auto_plan on, write one first and treat it as approved), implement it, run the tests, verify the behaviour (UI, e2e), review the code, push (directly or via a feature branch + PR), and update the issue. Hands stories sent back from review to revise-story. Intended as a /loop target (e.g. /loop 20m /microfactory:implement-next); also takes an optional issue key to implement a specific issue.
+description: Run one implementation iteration of the microfactory — claim the next implementation-eligible issue from the configured backend, follow its approved plan (or, with auto_plan on, write one first and treat it as approved), implement it, run the tests, verify the behaviour (UI, e2e), review the code, push (directly or via a feature branch + PR), and update the issue. Hands stories sent back from review — or, with auto_revise_implementation on, stories in review with unaddressed review feedback — to revise-story. Intended as a /loop target (e.g. /loop 20m /microfactory:implement-next); also takes an optional issue key to implement a specific issue.
 ---
 
 # Implement the next issue
@@ -21,8 +21,12 @@ Then load the `overrides` skill for `implement-next` — and for `plan-next`, wh
 
 ## 3. Claim an issue
 
-- **No argument**: claim the next implementation-eligible issue with the `tasks` skill's `claim implementation`. If there is no eligible issue, say "No implementation work available." and end the iteration — the loop cadence handles waiting.
+- **No argument**: with `auto_revise_implementation: true`, first look for an implementation to revise (below). Otherwise, or when there is none, claim the next implementation-eligible issue with the `tasks` skill's `claim implementation`. If there is no eligible issue, say "No implementation work available." and end the iteration — the loop cadence handles waiting.
 - **With an issue key argument**: `claim implementation <key>` — view that issue, assign it to yourself, and transition it to `In Progress` (best effort) instead of searching.
+
+**Implementations to revise.** With `auto_revise_implementation: true`, a story in `In Review` that has review feedback does not wait for a human to move it back to `Plan Approved`. List the candidates with the `tasks` skill's `find implementation-review`. Taking them best first, check each one with the `review-feedback` skill for `implementation <KEY>`, which reads its PRs, its commits' comments and its issue comments. Claim the first story that has unaddressed feedback with `claim implementation <key>`. If that claim fails because another worker won it, go on to the next candidate. Stories with no unaddressed feedback are left alone: the review is still pending or already approved, and merging is a human's call. A missing `auto_revise_implementation` key means **false**, so a story is revised only after a human sends it back.
+
+Revisions come before new work: a story in review is closer to done, and a reviewer who has just commented is waiting for the answer.
 
 **Read the complete issue** the claim returned, as `plan-next` step 3 describes: acceptance criteria and other content fields are requirements, and the attachments that bear on the change are downloaded outside the checkout and looked at. A plan does not replace this — it may have been written before a field or an attachment changed.
 

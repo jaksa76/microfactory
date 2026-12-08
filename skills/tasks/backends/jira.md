@@ -26,7 +26,7 @@ The workflow's statuses, each overridable under `statuses:` in config (see the `
 | `in_review` | `In Review` |
 | `done` | `Done` |
 
-Below, `<initial>` and `<plan_approved>` stand for the configured names, double-quoted and comma-separated (`"To Do"`; with a list, `"To Do", "Open"`). Escape a `"` or `\` inside a name. `<story_type>` is formatted the same way (`"Story"` by default).
+Below, `<initial>`, `<plan_approved>` and `<in_review>` stand for the configured names (`<in_review>` is the `in_progress` names when `in_review` is `null`), double-quoted and comma-separated (`"To Do"`; with a list, `"To Do", "Open"`). Escape a `"` or `\` inside a name. `<story_type>` is formatted the same way (`"Story"` by default).
 
 ## Finding eligible issues
 
@@ -38,6 +38,7 @@ Search with `acli jira workitem search --jql "<JQL>" --json --paginate`. Build t
 | planning | false | `status IN (<initial>) AND labels IN ("needs-plan")` |
 | implementation | true | `(status IN (<plan_approved>) OR (status IN (<initial>) AND labels IN ("skip-plan")))` |
 | implementation | false | `status IN (<initial>) AND (labels NOT IN ("needs-plan") OR labels is EMPTY)` |
+| implementation-review | either | `status IN (<in_review>)` |
 
 With `current_sprint_only: true`, add `AND sprint in openSprints()`. It matches an issue in any open sprint, and nothing when no sprint is open, as on a Kanban board or between sprints.
 
@@ -62,6 +63,8 @@ Other factory sessions may be claiming concurrently, so follow this optimistic-l
 5. If the assignee is not you, another worker won the race — go back to step 1.
 6. Transition the issue: to the `planning` status (planning mode) or the `in_progress` status (implementation mode). If the transition is unavailable, warn and continue; if the status is `null`, skip it.
 7. Read the complete item (*Viewing a work item*).
+
+With a key, skip steps 1–2 and take that issue; at step 5 the claim fails instead of going back to step 1.
 
 ## Viewing a work item
 

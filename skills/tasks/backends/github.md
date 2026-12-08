@@ -21,8 +21,9 @@ List **open, unassigned** issues, oldest first (sort by issue number ascending).
 | planning | false | labeled `needs-plan` |
 | implementation | true | labeled `plan-approved` or `skip-plan` |
 | implementation | false | not labeled `needs-plan` |
+| implementation-review | either | labeled `in-review` |
 
-Unassigned issues can still be mid-workflow, so both modes also exclude issues with a status label (`in-progress`, `in-planning`, `awaiting-plan-review`, `in-review`), and planning also excludes `plan-approved`.
+Unassigned issues can still be mid-workflow, so planning and implementation also exclude issues with a status label (`in-progress`, `in-planning`, `awaiting-plan-review`, `in-review`), and planning also excludes `plan-approved`.
 
 Example (implementation, plan_by_default true):
 
@@ -42,11 +43,13 @@ Other factory sessions may be claiming concurrently, so follow this optimistic-l
 
 1. List eligible issues as above. If none, there is no work — stop.
 2. Take the **first** (lowest number).
-3. Assign yourself and mark in progress: `gh issue edit <N> --repo owner/repo --add-assignee <github_username> --add-label "in-progress"`
+3. Assign yourself and mark in progress: `gh issue edit <N> --repo owner/repo --add-assignee <github_username> --add-label "in-progress"` (and `--remove-label "in-review"` when the issue has it)
 4. **Wait about 5 seconds**, then re-fetch the issue's assignees.
 5. If you are not among the assignees, another worker won the race — go back to step 1.
 6. Planning mode only: swap labels — `gh issue edit <N> --add-label "in-planning" --remove-label "in-progress"`.
 7. Read the complete issue (*Viewing an issue*).
+
+With a key, skip steps 1–2 and take that issue; at step 5 the claim fails instead of going back to step 1.
 
 ## Viewing an issue
 

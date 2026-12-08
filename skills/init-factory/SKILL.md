@@ -17,10 +17,11 @@ Ask (with AskUserQuestion where options fit, free text otherwise):
 4. **Auto-plan?** When an implementation-eligible issue has no plan, should the implementer write one for itself and treat it as approved? Default no — planning then happens only in the planner loop, and the implementer works from the issue and its refinement thread. Independent of question 3: `needs-plan` issues still wait for an approved plan either way.
 5. **Feature branches?** If yes, implementation happens on `feature/<KEY>` branches with a pull request (issues labeled `skip-branch` are exempt). If no, work lands on the default branch (issues labeled `needs-branch` still get a branch).
 6. **Deep review?** If yes (the default), each implementation iteration hands its diff to a fresh agent for a cold review before committing — an author reads its own diff as intended rather than as written. If no, the implementer reviews its own diff instead; issues labeled `needs-review` still get the cold review, and `skip-review` exempts an issue either way.
-7. **Current sprint only?** Only for `jira` and `azure-devops`; `github` and `todo` have no sprints, so skip it for them. If yes, planning and implementation take only items in the current sprint, and the rest of the backlog waits until someone adds it to a sprint. Refinement still covers the whole backlog. Default no. Which team's sprint, and on Azure DevOps which team's area paths the factory works in, is asked by `setup` in step 2.
-8. **Order by**: only for `jira` and `azure-devops`. `rank` (the default) is the backlog's drag-and-drop order. `priority` uses the priority field, highest first, with rank breaking ties.
-9. **Loop intervals**: how often to look for work. Defaults: implementation every 20 minutes, planning every 10 minutes.
-10. **This session's role**: planner or implementer (the other role runs in a second session).
+7. **Auto-revise implementations?** If yes, the implementer picks up a story in In Review as soon as its PR has review feedback it has not answered, fixes the branch and hands the story back to review. If no (the default), a story is revised only after a human moves it back to Plan Approved. This only matters for work that goes through PRs: with feature branches off, ask it only if the user expects `needs-branch` issues.
+8. **Current sprint only?** Only for `jira` and `azure-devops`; `github` and `todo` have no sprints, so skip it for them. If yes, planning and implementation take only items in the current sprint, and the rest of the backlog waits until someone adds it to a sprint. Refinement still covers the whole backlog. Default no. Which team's sprint, and on Azure DevOps which team's area paths the factory works in, is asked by `setup` in step 2.
+9. **Order by**: only for `jira` and `azure-devops`. `rank` (the default) is the backlog's drag-and-drop order. `priority` uses the priority field, highest first, with rank breaking ties.
+10. **Loop intervals**: how often to look for work. Defaults: implementation every 20 minutes, planning every 10 minutes.
+11. **This session's role**: planner or implementer (the other role runs in a second session).
 
 ## 2. Set up the backend
 
@@ -60,6 +61,7 @@ plan_by_default: false
 auto_plan: false
 feature_branches: false
 deep_review: true
+auto_revise_implementation: false
 implement_interval: 20m
 plan_interval: 10m
 # jira and azure-devops only:
