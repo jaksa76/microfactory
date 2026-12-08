@@ -39,6 +39,7 @@ Before writing the plan, explore the codebase to understand what the issue touch
 - **UI feature** — run the relevant part of the application and take screenshots of the affected screens, then decide on the best UX/UI approach based on what already exists.
 - **Database changes** — look at the existing schema and the rationale behind it before proposing modifications, so the change stays consistent with current design.
 - **Software design changes** — when the change requires altering the application's design, evaluate the pros and cons of the candidate approaches and pick one deliberately.
+- **Architectural changes** — when the change involves significant alterations to the system's architecture (e.g. introducing 3rd party libraries, new microservices or 3rd party services) carefully research the alternatives with pros and cons of each approach before deciding on the best path forward. One should be pre-selected, but the plan reviewer should see the alternatives and be able to redirect to a different choice if necessary.
 - **Anything else** — do whatever additional analysis you deem necessary to plan the change well.
 
 Fold the conclusions of this analysis into the plan below (in the Summary and Risks sections as appropriate).
@@ -49,7 +50,7 @@ Write `plans/<KEY>.md` with these sections:
 
 - **Summary** — what the issue asks for
 - **Context** — current mechanisms relevant to the issue and relation to other plans
-- **Design choices** — the chosen approach and any alternatives considered
+- **Choices** — the chosen approach and any design/architecture alternatives considered with pros and cons
 - **Files to Change** — concrete files, with functions to modify or add in each
 - **Risks / Edge Cases** — risks, edge cases, dependencies
 
