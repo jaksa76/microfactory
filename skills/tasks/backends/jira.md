@@ -94,7 +94,7 @@ Updating an item's content never changes its assignee or status — editing is n
 ## Other operations
 
 - **List**: `acli jira workitem search --jql "project = \"MYPROJ\" ORDER BY created DESC" --json --paginate`, adding `AND statusCategory != Done` for open items only and `AND issuetype IN (<story_type>)` for `scoped`.
-- **Count**: `acli jira workitem search --jql "project = \"MYPROJ\" AND issuetype IN (<story_type>) AND status IN (<statuses>)" --json --paginate`, and count the results; `<statuses>` is the resolved names of every status asked for, formatted like `<initial>`.
+- **List by status** (`list in`, and `count`, which is the number of results): `acli jira workitem search --jql "project = \"MYPROJ\" AND issuetype IN (<story_type>) AND status IN (<statuses>)" --json --paginate`; `<statuses>` is the resolved names of every status asked for, formatted like `<initial>`.
 - **View**: as *Viewing a work item*.
 - **Comment**: `acli jira workitem comment create --key <KEY> --body "<text>"`
 - **List comments**: `acli jira workitem comment list --key <KEY> --json --paginate` (oldest first by default; `--order` takes `created`/`updated` with a `+`/`-` prefix).

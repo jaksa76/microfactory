@@ -63,6 +63,7 @@ plan_by_default: false
 auto_plan: false
 feature_branches: false
 deep_review: true
+# plan_lookahead: 5        # optional: next stories plan-next reads as context; absent = 5, 0 = off
 # max_planned_ahead: 5     # optional WIP limits; absent = no limit
 # max_in_review: 3
 implement_interval: 20m

@@ -63,7 +63,7 @@ acli [command] [subcommand] [subsubcommand] --help
 
 ```sh
 acli jira auth status
-echo "$JIRA_TOKEN" | acli jira auth login --site "$JIRA_SITE" --email "$JIRA_EMAIL" --token
+acli jira auth login        # interactive, run by the user (`! acli jira auth login`); see `--help` for a browser login
 acli jira workitem view KEY-123 --json
 acli jira workitem view KEY-123 --fields labels --json
 acli jira workitem view KEY-123 --fields summary,description --json
@@ -76,6 +76,8 @@ acli jira workitem comment list --key "KEY-123" --json --paginate
 acli jira workitem create --project "MYPROJ" --type "Task" --summary "..." --description "..." --label "needs-plan,ui"
 acli jira workitem edit --key "KEY-123" --summary "..." --description "..." --labels "a,b" --remove-labels "needs-refinement" --yes
 ```
+
+Logging in is the user's job, done interactively: never pass a token on the command line, pipe one in from an environment variable or a file, or ask for one. `acli` keeps the credential in its own store, and every other command uses it from there.
 
 `assign`, `transition`, and `edit` all prompt for confirmation unless given `-y/--yes`, which would hang an unattended session — always pass it. `create` and the `comment` commands do not prompt.
 

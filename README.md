@@ -67,7 +67,7 @@ Add more implementer sessions to scale out. You can also run a single iteration 
 Issue state drives everything; the board is your monitor.
 
 1. An issue starts in **To Do** (or as an open unassigned GitHub issue / `[ ]` TODO item).
-2. If it needs planning (`needs-plan` label, or `plan_by_default: true` in config), a planner session claims it, writes `plans/<KEY>.md`, pushes it, and transitions the issue to **Awaiting Plan Review**.
+2. If it needs planning (`needs-plan` label, or `plan_by_default: true` in config), a planner session claims it, reads the plans already in flight and the next few stories so its design fits them, writes `plans/<KEY>.md`, pushes it, and transitions the issue to **Awaiting Plan Review**.
 3. A human reviews the plan and transitions the issue to **Plan Approved** (or the status `statuses.plan_approved` names).
 4. An implementer session claims it and implements it, following the approved plan — or, where `auto_plan` is on, writing its own plan first and treating it as approved when the issue never went through planning. It runs the tests, pushes, and transitions the issue to **Done** — or opens a PR and transitions to **In Review** when feature branches are enabled.
 
@@ -102,7 +102,7 @@ On Jira and Azure DevOps, statuses are workflow statuses / work item states, and
 To change how the factory behaves in your project without forking the plugin, write additional instructions in plain markdown under `.microfactory/overrides/`. Start with one file, `general.md`:
 
 ```markdown
-Never touch anything under `legacy/`.
+Never touch anything under `vendor/`.
 
 ## implement-next
 After the Implement step, run `make e2e-smoke`; it must pass before the review.
@@ -117,4 +117,4 @@ You do not have to write these files by hand: `/microfactory:customize always ru
 
 ## Legacy
 
-The previous implementations are kept for reference: `legacy/bash-factory/` (bash scripts + Docker worker containers, with its full test suite) and `legacy/hub/` (the original hub-based design).
+The previous implementations live on the `legacy` branch, under `legacy/`: `legacy/bash-factory/` (bash scripts + Docker worker containers, with its full test suite) and `legacy/hub/` (the original hub-based design).

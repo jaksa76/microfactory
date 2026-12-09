@@ -34,7 +34,13 @@ The limit is soft: sessions planning concurrently can each count N−1 and claim
 
 **Then read the issue's comments** with the `tasks` skill's `comments`. Refinement happens in the thread, not in the issue body — `refine-story` posts questions there and the product owner answers beneath them, so the thread is part of the specification. See *Reading a refinement thread* at the end of this skill.
 
-**Get context** If the issue is child of a larger story, feature or epic, read the parent issue to understand the broader context and how this issue fits into the overall plan. This helps ensure that the proposed change aligns with the larger objectives and dependencies. If there are plans for relevant unimplemented sibling issues, read them as well to understand potential interactions and dependencies. If the siblings aren't relevant or they have been implemented, skip them.
+**Get context.** A story planned as if it were the last can pick a design the next story has to undo, or duplicate one already planned. Read three kinds of neighbour:
+
+- **The parent.** When the issue is a child of a larger story, feature or epic, read the parent to see how this issue fits into it.
+- **Behind it: the plans in flight.** These are the stories with a plan that is not implemented yet. They are changes that land before this one. List them with the `tasks` skill's `list in awaiting_plan_review plan_approved`, leave out this issue, and read each one's `plans/<KEY>.md` in full from the default branch (`git show origin/<default>:plans/<KEY>.md` when the checkout is elsewhere). An item without a plan file has nothing to read. When there are more than about ten, read the **Summary** and **Files to Change** of each, and the rest only of those that touch what this issue touches.
+- **Ahead of it: the next stories.** These are the first `plan_lookahead` items of `tasks find planning` and of `tasks find implementation`, leaving out this issue. Read only the title and description `find` returns and do not `view` each, so the cost stays bounded. A missing `plan_lookahead` key means 5, and 0 turns the lookahead off.
+
+Use them to choose a design that builds on the plans in flight rather than around them and leaves room for what is coming. Name the dependencies and the files this plan shares with another in the plan's **Context** and **Risks**. Never design for a future story: doing so is speculative generality, and that story may change or never come.
 
 ## 4. Analyze the change
 
