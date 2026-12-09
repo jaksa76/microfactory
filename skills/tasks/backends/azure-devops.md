@@ -120,6 +120,7 @@ The story type is the first name of `story_type`, or the requirement category's 
 ## Other operations
 
 - **List**: `az boards query` with the WIQL above minus the assignee, state, tag and sprint conditions, and minus `TYPES` and `AREAS` unless the caller asked for `scoped`; `ORDER BY [System.Id] DESC`. Add `AND [System.State] NOT IN (<done>, 'Removed')` for open items only (`<done>` formatted like `<initial>`).
+- **List by status** (`list in`, and `count`, which is the number of results): `az boards query` with the WIQL above minus the assignee, tag and sprint conditions, keeping `TYPES` and `AREAS`, and `[System.State] IN (<statuses>)` for the resolved names of every status asked for (formatted like `<initial>`).
 - **View**: as *Viewing an item*.
 - **Comment**: `az boards work-item update --id <N> --discussion "<text>" --org ...`
 - **List comments**: `az devops invoke --area wit --resource comments --route-parameters project=<project> workItemId=<N> --api-version 7.1-preview --org ...` — oldest first, each with `createdBy.displayName`, `createdDate`, `text`. The text is **HTML**: strip the tags and decode entities before looking for a marker line such as `**Refinement questions**`.

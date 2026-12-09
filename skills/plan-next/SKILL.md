@@ -23,18 +23,28 @@ Plan in the checkout as it is. It is often shared with an implementer session or
 
 ## 3. Claim an issue
 
-- **No argument**: with `auto_revise_plan: true`, first look for a plan to revise (below). Otherwise, or when there is none, claim the next planning-eligible issue with the `tasks` skill's `claim planning`. If there is no eligible issue, say "No planning work available." and end the iteration — the loop cadence handles waiting.
+- **No argument**: with `auto_revise_plan: true`, first look for a plan to revise (*Plans to revise*, below). Otherwise, or when there is none, check the planning limit (below), then claim the next planning-eligible issue with the `tasks` skill's `claim planning`. If there is no eligible issue, say "No planning work available." and end the iteration — the loop cadence handles waiting.
 - **With an issue key argument**: `claim planning <key>` — view that issue, assign it to yourself, and transition it to `Planning` (best effort) instead of searching.
+
+**Check the planning limit** when `max_planned_ahead` is set in config and no issue key was given. Count the plans waiting with the `tasks` skill's `count awaiting_plan_review plan_approved`: plans a human has not reviewed yet, and approved plans no implementer has picked up. Each of them goes staler with every commit to the default branch. When the count is at or above the limit, say "Planning paused: N plans waiting (max_planned_ahead: M)." and end the iteration, as when no work is available. A missing key means no limit. An issue key given as an argument is a person's explicit request and skips the check.
+
+The limit is soft: sessions planning concurrently can each count N−1 and claim, overshooting by up to the number of planner sessions. That is accepted; do not re-count after claiming.
 
 **Plans to revise.** With `auto_revise_plan: true`, a plan awaiting review that has drawn feedback does not wait for a human to send it back. List the candidates with the `tasks` skill's `find plan-review`. Taking them best first, check each one with the `review-feedback` skill for `plan <KEY>`, which reads the issue's comments, the plan's commits' comments and any PR that changes the plan. Claim the first story that has unaddressed feedback with `claim planning <key>`. If that claim fails because another worker won it, go on to the next candidate. Plans with no unaddressed feedback are left alone: the review is still pending, and approving is a human's call. A missing `auto_revise_plan` key means **false**, so a plan is revised only after a human sends it back.
 
-Revisions come before new plans: a plan in review is closer to done, and a reviewer who has just commented is waiting for the answer.
+Revisions come before new plans: a plan in review is closer to done, and a reviewer who has just commented is waiting for the answer. They also come before the planning limit, which they cannot raise: a plan being revised is already counted as waiting.
 
 **Read the complete issue** the claim returned (the `tasks` skill's *The complete item*), not just its title and description. Acceptance criteria and the project's other content fields are requirements, as binding as the description. Look at the parent when the issue leans on it for context. Download the attachments that bear on the change — mockups, screenshots, specs — into a temporary directory outside the checkout and look at them. They never go into the repository, so the plan says what in them matters.
 
 **Then read the issue's comments** with the `tasks` skill's `comments`. Refinement happens in the thread, not in the issue body — `refine-story` posts questions there and the product owner answers beneath them, so the thread is part of the specification. See *Reading a refinement thread* at the end of this skill.
 
-**Get context** If the issue is child of a larger story, feature or epic, read the parent issue to understand the broader context and how this issue fits into the overall plan. This helps ensure that the proposed change aligns with the larger objectives and dependencies. If there are plans for relevant unimplemented sibling issues, read them as well to understand potential interactions and dependencies. If the siblings aren't relevant or they have been implemented, skip them.
+**Get context.** A story planned as if it were the last can pick a design the next story has to undo, or duplicate one already planned. Read three kinds of neighbour:
+
+- **The parent.** When the issue is a child of a larger story, feature or epic, read the parent to see how this issue fits into it.
+- **Behind it: the plans in flight.** These are the stories with a plan that is not implemented yet. They are changes that land before this one. List them with the `tasks` skill's `list in awaiting_plan_review plan_approved`, leave out this issue, and read each one's `plans/<KEY>.md` in full from the default branch (`git show origin/<default>:plans/<KEY>.md` when the checkout is elsewhere). An item without a plan file has nothing to read. When there are more than about ten, read the **Summary** and **Files to Change** of each, and the rest only of those that touch what this issue touches.
+- **Ahead of it: the next stories.** These are the first `plan_lookahead` items of `tasks find planning` and of `tasks find implementation`, leaving out this issue. Read only the title and description `find` returns and do not `view` each, so the cost stays bounded. A missing `plan_lookahead` key means 5, and 0 turns the lookahead off.
+
+Use them to choose a design that builds on the plans in flight rather than around them and leaves room for what is coming. Name the dependencies and the files this plan shares with another in the plan's **Context** and **Risks**. Never design for a future story: doing so is speculative generality, and that story may change or never come.
 
 **If the story already has a plan** — `plans/<KEY>.md` exists on the branch plans are published to — it was sent back from review: load the `revise-plan` skill and follow it instead of the steps below.
 

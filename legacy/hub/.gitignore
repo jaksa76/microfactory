@@ -1,5 +1,0 @@
-node_modules/
-.npmrc
-npm-debug.log*
-.env
-/test/.data-test/

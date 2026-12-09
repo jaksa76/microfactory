@@ -67,12 +67,14 @@ Add more implementer sessions to scale out. You can also run a single iteration 
 Issue state drives everything; the board is your monitor.
 
 1. An issue starts in **To Do** (or as an open unassigned GitHub issue / `[ ]` TODO item).
-2. If it needs planning (`needs-plan` label, or `plan_by_default: true` in config), a planner session claims it, writes `plans/<KEY>.md`, pushes it, and transitions the issue to **Awaiting Plan Review**.
+2. If it needs planning (`needs-plan` label, or `plan_by_default: true` in config), a planner session claims it, reads the plans already in flight and the next few stories so its design fits them, writes `plans/<KEY>.md`, pushes it, and transitions the issue to **Awaiting Plan Review**.
 3. A human reviews the plan and transitions the issue to **Plan Approved** (or the status `statuses.plan_approved` names). To have the plan changed, comment on it and move the issue back to its initial status; the next planner revises the existing plan and puts it back up for review. With `auto_revise_plan: true` you don't need to move it: the comment is enough, whether on the issue, on the plan's commit or on a PR.
 4. An implementer session claims it and implements it, following the approved plan — or, where `auto_plan` is on, writing its own plan first and treating it as approved when the issue never went through planning. It runs the tests, pushes, and transitions the issue to **Done** — or opens a PR and transitions to **In Review** when feature branches are enabled.
 5. To send an implementation back, move it to **Plan Approved**. The next implementer fixes the existing branch, answers the review and returns the story to **In Review**. With `auto_revise_implementation: true` you don't need to move it: review comments are enough, whether on the PR, on a commit or on the issue.
 
 Every implemented diff is reviewed before it is committed. By default that review goes to a **fresh agent** that sees the issue, the plan and the diff but not the implementer's reasoning — an author reads its own diff as intended rather than as written. Set `deep_review: false` if you would rather not spend a second agent per iteration; the implementer then reviews its own diff against the same checklist.
+
+Two optional WIP limits keep work from piling up in front of people: `max_planned_ahead` pauses the planner while that many plans wait for review or implementation, and `max_in_review` stops the implementer starting new stories while that many wait for review (it still reworks stories sent back). Without them, nothing stops planning from running ahead of review, or PRs from piling up.
 
 Labels tune behavior per issue: `needs-plan` / `skip-plan` for planning, `needs-branch` / `skip-branch` for feature branches, `needs-review` / `skip-review` for the cold review (`skip-*` wins).
 
@@ -101,7 +103,7 @@ On Jira and Azure DevOps, statuses are workflow statuses / work item states, and
 To change how the factory behaves in your project without forking the plugin, write additional instructions in plain markdown under `.microfactory/overrides/`. Start with one file, `general.md`:
 
 ```markdown
-Never touch anything under `legacy/`.
+Never touch anything under `vendor/`.
 
 ## implement-next
 After the Implement step, run `make e2e-smoke`; it must pass before the review.
@@ -116,4 +118,4 @@ You do not have to write these files by hand: `/microfactory:customize always ru
 
 ## Legacy
 
-The previous implementations are kept for reference: `legacy/bash-factory/` (bash scripts + Docker worker containers, with its full test suite) and `legacy/hub/` (the original hub-based design).
+The previous implementations live on the `legacy` branch, under `legacy/`: `legacy/bash-factory/` (bash scripts + Docker worker containers, with its full test suite) and `legacy/hub/` (the original hub-based design).
