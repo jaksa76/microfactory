@@ -25,7 +25,7 @@ The plan must still be executable by another agent with no context beyond the re
 
 ## 4. Publish and hand back
 
-1. Publish as `plan-next` step 6 describes, with the commit message `Revise plan for <KEY>`. Its step 2 link comment is replaced by the replies below.
+1. Publish as `plan-next` step 6 describes, with the commit message `Revise plan for <KEY>`: all the feedback in one commit and one push. Its step 2 link comment is replaced by the replies below.
 2. Reply to each piece of feedback where it was left — the issue, the commit, or the PR thread — with how the plan now addresses it, or why it does not. `review-feedback` counts a reply only in the place the feedback is, so an answer given elsewhere leaves it looking unaddressed.
 3. Transition the story to `Awaiting Plan Review`.
 

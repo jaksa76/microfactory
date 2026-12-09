@@ -13,7 +13,7 @@ When `implement-next` handed the story over, it is already claimed and read — 
 
 ## 2. Find the existing work and its feedback
 
-- Check out the story's existing branches (`feature/<KEY>`) and merge the latest default branch into each. Merge rather than rebase: the reviewer has already seen these commits.
+- Check out the story's existing branches (`feature/<KEY>`). Merge the latest default branch into a branch only when it conflicts with it (`git merge-tree --write-tree origin/<default> HEAD` reports conflicts, or the PR shows as conflicting); otherwise leave it as it is, since every push re-runs the PR's CI and testing against the latest default branch is the merge queue's or branch protection's job. Merge rather than rebase: the reviewer has already seen these commits.
 - Gather the feedback that has not been addressed yet with the `review-feedback` skill, for `implementation <KEY>`: the PRs, the comments on the branches' commits and the story's comments. Weigh it as `plan-next`'s *Reading a refinement thread* describes.
 
 If you cannot tell why the story was sent back, comment on the story asking, leave it In Progress, and stop.
@@ -24,7 +24,7 @@ Follow `implement-next` steps 6–8 with the feedback as the specification for t
 
 ## 4. Push and hand back
 
-1. Commit and push the existing branches.
+1. Commit and push the existing branches: all the feedback in one commit and one push per branch, because each push re-runs the PR's CI.
 2. Reply to each piece of feedback where it was left — the PR thread, the commit, or the story — with how it was addressed, or why not. `review-feedback` counts a reply only in the place the feedback is, so an answer given elsewhere leaves it looking unaddressed. Reopen a closed PR, or open a new one referencing it if it cannot be reopened.
 3. Transition the story to `In Review`.
 

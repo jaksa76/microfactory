@@ -5,7 +5,7 @@ description: Gather the unaddressed review feedback on a story's implementation 
 
 # Review feedback
 
-Arguments: what is under review (`implementation` or `plan`) and the story's key. Returns each piece of **unaddressed** feedback with its source, author, location (file and line when it has one), text and link — or that there is none. Writes nothing.
+Arguments: what is under review (`implementation` or `plan`) and the story's key. Returns each piece of **unaddressed** feedback with its source, author, time, location (file and line when it has one), text and link — or that there is none — and whether the review round is over (below). Writes nothing.
 
 ## Sources
 
@@ -31,3 +31,7 @@ Feedback is **unaddressed** when it is newer than both:
 The second condition is what lets a revision answer a point without changing anything: the reply is pushed nowhere, and without it that point would look new forever. So a revision replies where the feedback was left.
 
 Feedback that is newer than the last change but sits in a place you never replied in is unaddressed, even when you answered the same point elsewhere — reply in each place.
+
+## Is the round over
+
+A reviewer often leaves comments one at a time, and every revision push re-runs CI, so a revision should start once the reviewer has finished. The **round is over** when the newest unaddressed feedback is older than `review_quiet_period` from config. A missing key means 15 minutes, and `0` means no wait. A submitted review that requests changes also ends the round, because the reviewer has said they are done.

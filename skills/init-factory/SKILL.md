@@ -67,6 +67,7 @@ feature_branches: false
 deep_review: true
 auto_revise_plan: false
 auto_revise_implementation: false
+# review_quiet_period: 15m # optional: auto-revise waits until feedback has been quiet this long; absent = 15m, 0 = no wait
 # plan_lookahead: 5        # optional: next stories plan-next reads as context; absent = 5, 0 = off
 # max_planned_ahead: 5     # optional WIP limits; absent = no limit
 # max_in_review: 3
