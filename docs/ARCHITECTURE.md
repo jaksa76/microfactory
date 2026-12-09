@@ -31,7 +31,7 @@ skills/
   find-improvements/         run the finders, merge findings, create approved ones as tasks
   refine-story/    one refinement iteration: ask the open product questions via issue comments
   breakdown-feature/ turn a spec or requirements doc into sequenced, sized stories
-  tasks/           task-backend subcommands (setup, find, list, claim, view, create, update, comment, comments, transition)
+  tasks/           task-backend subcommands (setup, find, list, count, claim, view, create, update, comment, comments, transition)
     backends/      jira.md (acli), github.md (gh), azure-devops.md (az), todo.md — loaded one at a time
   overrides/       read the project's .microfactory/overrides/ files for a skill (loaded by the workflow and finder skills)
   customize/       add, change, list, explain, extract and remove those override files (interactive)
@@ -54,6 +54,8 @@ plan_by_default: false     # require an approved plan for all issues
 auto_plan: false           # implementer writes its own plan when none exists (absent = false)
 feature_branches: false    # implement on feature/<KEY> branches + PRs
 deep_review: true          # cold-review each diff with a fresh agent (absent = true)
+max_planned_ahead: 5       # planner pauses while this many plans wait for review or implementation (absent = no limit)
+max_in_review: 3           # implementer starts no new story while this many wait for review (absent = no limit)
 implement_interval: 20m    # /loop interval for implementer sessions
 plan_interval: 10m         # /loop interval for planner sessions
 current_sprint_only: false # jira and azure-devops only: plan and implement only current-sprint items (absent = false)
@@ -72,7 +74,7 @@ statuses:                  # jira and azure-devops only, optional: rename the fa
 
 ## The `tasks` skill and its backends
 
-One skill, `tasks`, exposes the operations the workflow skills need as explicit **subcommands**: `setup`, `find`, `list`, `claim`, `view`, `create`, `update`, `comment`, `comments`, `transition`. Its `SKILL.md` holds what is true of every backend — the subcommand contract, the eligibility rules, the canonical statuses, and the invariants (claim protocol, creation never claims, updating never claims or transitions). `backends/<backend>.md` holds only the translation into one tool's commands, and only the doc for the configured backend is loaded. Adding a backend is one new file plus its name in the dispatcher's table; the workflow skills never enumerate backends.
+One skill, `tasks`, exposes the operations the workflow skills need as explicit **subcommands**: `setup`, `find`, `list`, `count`, `claim`, `view`, `create`, `update`, `comment`, `comments`, `transition`. Its `SKILL.md` holds what is true of every backend — the subcommand contract, the eligibility rules, the canonical statuses, and the invariants (claim protocol, creation never claims, updating never claims or transitions). `backends/<backend>.md` holds only the translation into one tool's commands, and only the doc for the configured backend is loaded. Adding a backend is one new file plus its name in the dispatcher's table; the workflow skills never enumerate backends.
 
 Creation is deliberately outside the claim protocol — a new task is left unassigned and in its initial status, because an assigned task is not claimable.
 
@@ -106,7 +108,7 @@ Jira and Azure DevOps use real workflow statuses / states. The names are default
 
 ## Workflow skills
 
-**implement-next** — one iteration: read config → claim an implementation-eligible issue → optional feature branch (`feature_branches` config or `needs-branch` label; `skip-branch` wins) → follow `plans/<KEY>.md`, or when none exists write one and treat it as approved (`auto_plan` on) or work from the issue and its thread (`auto_plan` off, the default) → implement and test → verify the behaviour (UI, e2e) → review the code (cold review by default; `deep_review` config or `needs-review` label, `skip-review` wins) → one commit → push → PR + In Review (branch mode) or Done (direct mode) → record anything durable it learned in the project's own files. Post-push issue updates are best effort.
+**implement-next** — one iteration: read config → check `max_in_review` → claim an implementation-eligible issue → optional feature branch (`feature_branches` config or `needs-branch` label; `skip-branch` wins) → follow `plans/<KEY>.md`, or when none exists write one and treat it as approved (`auto_plan` on) or work from the issue and its thread (`auto_plan` off, the default) → implement and test → verify the behaviour (UI, e2e) → review the code (cold review by default; `deep_review` config or `needs-review` label, `skip-review` wins) → one commit → push → PR + In Review (branch mode) or Done (direct mode) → record anything durable it learned in the project's own files. Post-push issue updates are best effort.
 
 Both checks run **before** the commit, so an iteration produces a single commit containing the implementation and everything the checks changed. Verification comes first and review second, because verification fixes code — running the review last means nothing reaches the commit unreviewed, and there is no point reviewing an implementation that a failing e2e test is about to rewrite. Each check is bounded to what this iteration touched: the UI pass covers the functionality it built and is skipped when the change has no UI surface, security covers the code it added, and anything wider — unrelated screens, pre-existing e2e failures — is filed as a task rather than fixed, the same line the finder skills draw.
 
@@ -116,9 +118,11 @@ That cold review is the default, not a fixture: `deep_review: false` turns it of
 
 Whether every implemented issue ends up with a plan file is `auto_plan`'s to decide. With it on, one always does, and the two paths differ only in who approves it: a human for plans written by `plan-next`, nobody for plans the implementer writes for itself. With it off — the default — the implementer works from the issue and its resolved refinement thread, does the analysis without writing it up, and `plans/` holds only human-approved plans. Note the asymmetry with `deep_review`: an absent `deep_review` key means true and preserves old behaviour, while an absent `auto_plan` key means false and changes it, so upgrading a config file written before this setting existed stops the self-approved plans it used to produce. That is the intended default — a plan written and blessed by the same agent in the same breath is ceremony — but it is a behaviour change, not a no-op.
 
+**WIP limits.** Nothing else bounds how far one stage runs ahead of the next. The planner can fill `Awaiting Plan Review` and `Plan Approved` faster than they drain, and every waiting plan goes staler with each commit to the default branch; in feature-branch mode every iteration opens a PR however many are already open, so PRs pile up, conflict with each other and re-run CI each time one merges. `max_planned_ahead` and `max_in_review` cap the two queues. Before claiming, the loop counts the queue with the `tasks` skill's `count` — issue statuses, never files in `plans/` or open PRs, so the backend stays the source of truth and the workflow skills stay backend-agnostic — and at the limit it ends the iteration the way "no work available" does. The implementer at its limit still takes stories sent back from review (`claim implementation among` the eligible ones that have a feature branch), because reworking one is what lets a review finish; starving revisions would lock the queue at the limit. A missing key means no limit, an explicit issue key skips the check, and the limit is soft: concurrent sessions can each count N−1 and overshoot by up to the number of sessions, which is cheaper than a re-count protocol and harmless for a queue that only needs bounding, not an exact size.
+
 **revise-story** — a reviewer who rejects an implementation moves the story back to Plan Approved (moving to In Review unassigned it, so it is claimable again). When `implement-next` claims a story that already has a feature branch or PR, it hands over to `revise-story`: check out the existing branches, merge the default branch, gather the unaddressed PR and story feedback, fix it through `implement-next`'s implement/verify/review steps, push, reply to the feedback, back to In Review.
 
-**plan-next** — one iteration: read config → claim a planning-eligible issue → explore → write `plans/<KEY>.md` (Summary / Context / Design choices / Files to Change / Risks) → commit and push only the plan → comment the plan URL → transition to Awaiting Plan Review. A human approves the plan; implementer sessions pick the issue up from there.
+**plan-next** — one iteration: read config → check `max_planned_ahead` → claim a planning-eligible issue → explore → write `plans/<KEY>.md` (Summary / Context / Design choices / Files to Change / Risks) → commit and push only the plan → comment the plan URL → transition to Awaiting Plan Review. A human approves the plan; implementer sessions pick the issue up from there.
 
 The planner usually shares its checkout with an implementer or a person, so it plans in the checkout as it is, uncommitted changes and current branch included. It warns about both and never stashes, resets or switches branches. The plan still goes to the default branch, or wherever a `plan-next` override sends it. When the checkout is on another branch, the commit is built on `origin/<default>` with a temporary index and pushed directly, so the checkout's branch, index and files are left untouched.
 

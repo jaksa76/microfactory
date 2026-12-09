@@ -1,6 +1,6 @@
 ---
 name: tasks
-description: Task-backend operations for the microfactory — setup, find, list, claim, view, create, update, comment, comments and transition — for whichever backend .microfactory/config.yaml names (jira via acli, github via gh, azure-devops via az, or a local TODO.md). Used by plan-next, implement-next, refine-story, breakdown-feature, find-improvements and init-factory. Not for general Jira, GitHub or Azure DevOps questions.
+description: Task-backend operations for the microfactory — setup, find, list, count, claim, view, create, update, comment, comments and transition — for whichever backend .microfactory/config.yaml names (jira via acli, github via gh, azure-devops via az, or a local TODO.md). Used by plan-next, implement-next, refine-story, breakdown-feature, find-improvements and init-factory. Not for general Jira, GitHub or Azure DevOps questions.
 ---
 
 # Task backend operations
@@ -29,7 +29,8 @@ One contract, four backends. This file defines the **subcommands** and the rules
 | `setup` | Interactive. Detect each prerequisite, offer to install the missing ones **with the user's approval, one at a time**, log in, and report any config values the backend needs (account id, username, ...). Called by `init-factory`; never from a loop. |
 | `find <planning\|implementation>` | List the eligible items for that mode, best first (rules below). |
 | `list [open\|all] [scoped]` | List items in the backlog regardless of eligibility, newest first — for reading how items are written or checking what is already queued. With `scoped`, only the items in the factory's *Scope* (below). |
-| `claim <planning\|implementation> [key]` | Without a key, `find` and claim the first item. With a key, view that item, assign it to yourself and transition it (`Planning` or `In Progress`, best effort; names resolved per *Status names*) instead of searching. Returns the key and the complete item (below). |
+| `count <status>...` | The number of items in scope in any of the given statuses, whoever they are assigned to. For the WIP limits (`max_planned_ahead`, `max_in_review`). Not narrowed by the current-sprint filter: work waiting on someone waits whichever sprint it is in. A `null` status counts zero. |
+| `claim <planning\|implementation> [key \| among <keys>]` | Without a key, `find` and claim the first item. With `among <keys>`, the same, with `find`'s result narrowed to those keys — the claim protocol is unchanged, only the candidates are fewer. With a key, view that item, assign it to yourself and transition it (`Planning` or `In Progress`, best effort; names resolved per *Status names*) instead of searching. Returns the key and the complete item (below). |
 | `view <key>` | The complete item (below). |
 | `create <title> [labels] [body]` | New item of the story type, unassigned, in its initial status, inside the factory's *Scope*. |
 | `update <key> [title] [body] [add/remove labels]` | Change an item's content or labels. |
@@ -39,7 +40,7 @@ One contract, four backends. This file defines the **subcommands** and the rules
 
 ## Rules every backend keeps
 
-**Scope.** The factory works on stories. An item is in scope when it is of the **story type**: `story_type` in config (a name or a list) on `jira` and `azure-devops`, otherwise the backend's default — `Story` on Jira, the process's requirement category (`User Story`, `Product Backlog Item`, `Requirement` or `Issue`) on Azure DevOps. Epics and features are containers, and tasks and bugs are usually parts of a story or follow a workflow without the factory's statuses, so a planned one could never leave the initial status. On `azure-devops` with `azure_devops_team` set, an item must also be in one of that team's area paths: a team dedicated to the factory is how a project hands it work. `github` and `todo` have no item types or teams; everything is in scope. `find` and `list scoped` apply the scope; `claim` with a key, `view` and plain `list` do not. `create` makes items of the story type (the first name of a list) in the team's default area, so what the factory creates stays in its scope.
+**Scope.** The factory works on stories. An item is in scope when it is of the **story type**: `story_type` in config (a name or a list) on `jira` and `azure-devops`, otherwise the backend's default — `Story` on Jira, the process's requirement category (`User Story`, `Product Backlog Item`, `Requirement` or `Issue`) on Azure DevOps. Epics and features are containers, and tasks and bugs are usually parts of a story or follow a workflow without the factory's statuses, so a planned one could never leave the initial status. On `azure-devops` with `azure_devops_team` set, an item must also be in one of that team's area paths: a team dedicated to the factory is how a project hands it work. `github` and `todo` have no item types or teams; everything is in scope. `find`, `list scoped` and `count` apply the scope; `claim` with a key, `view` and plain `list` do not. `create` makes items of the story type (the first name of a list) in the team's default area, so what the factory creates stays in its scope.
 
 **Eligibility.** An item is eligible when it is in scope, open and unassigned, and:
 

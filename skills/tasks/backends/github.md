@@ -76,6 +76,7 @@ Pass only the parts you are changing. Updating an issue's content never changes 
 ## Other operations
 
 - **List**: `gh issue list --repo owner/repo --state open --json number,title,labels,assignees --limit 100` (`--state all` for closed ones too); newest first by default. `scoped` changes nothing.
+- **Count**: open issues by status label (*Transition* below), any assignee: `gh issue list --repo owner/repo --state open --json number,labels --limit 1000`, then count the issues carrying the label of any status asked for. Labels accumulate — an implemented issue keeps `plan-approved` beside `in-progress` or `in-review` — so an issue counts as `plan-approved` only when it carries none of `in-progress`, `in-planning`, `awaiting-plan-review` or `in-review`.
 - **View**: as *Viewing an issue*.
 - **Comment**: `gh issue comment <N> --repo owner/repo --body "<text>"`
 - **List comments**: `gh issue view <N> --repo owner/repo --json comments` — oldest first, each with `author.login`, `body`, `createdAt`, `url`, and `viewerDidAuthor` (true for comments this account wrote). `comments` is also a valid `gh issue list --json` field, so a scan that needs comments for several issues can fetch them in the same call as eligibility.

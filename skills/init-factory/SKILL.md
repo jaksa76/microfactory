@@ -19,8 +19,11 @@ Ask (with AskUserQuestion where options fit, free text otherwise):
 6. **Deep review?** If yes (the default), each implementation iteration hands its diff to a fresh agent for a cold review before committing — an author reads its own diff as intended rather than as written. If no, the implementer reviews its own diff instead; issues labeled `needs-review` still get the cold review, and `skip-review` exempts an issue either way.
 7. **Current sprint only?** Only for `jira` and `azure-devops`; `github` and `todo` have no sprints, so skip it for them. If yes, planning and implementation take only items in the current sprint, and the rest of the backlog waits until someone adds it to a sprint. Refinement still covers the whole backlog. Default no. Which team's sprint, and on Azure DevOps which team's area paths the factory works in, is asked by `setup` in step 2.
 8. **Order by**: only for `jira` and `azure-devops`. `rank` (the default) is the backlog's drag-and-drop order. `priority` uses the priority field, highest first, with rank breaking ties.
-9. **Loop intervals**: how often to look for work. Defaults: implementation every 20 minutes, planning every 10 minutes.
-10. **This session's role**: planner or implementer (the other role runs in a second session).
+9. **WIP limits**: how much work may wait on people before the loops stop taking more. Both default to no limit (leave the key out).
+   - `max_planned_ahead` — only when planning is used (question 3, or `needs-plan` issues expected): the planner stops claiming while this many plans await review or implementation. Waiting plans go stale as the default branch moves.
+   - `max_in_review` — only with feature branches (question 5): the implementer starts no new story while this many await review, and works only on stories sent back. PRs that wait conflict with each other and re-run CI each time one merges.
+10. **Loop intervals**: how often to look for work. Defaults: implementation every 20 minutes, planning every 10 minutes.
+11. **This session's role**: planner or implementer (the other role runs in a second session).
 
 ## 2. Set up the backend
 
@@ -60,6 +63,8 @@ plan_by_default: false
 auto_plan: false
 feature_branches: false
 deep_review: true
+# max_planned_ahead: 5     # optional WIP limits; absent = no limit
+# max_in_review: 3
 implement_interval: 20m
 plan_interval: 10m
 # jira and azure-devops only:

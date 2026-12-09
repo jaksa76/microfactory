@@ -21,6 +21,10 @@ Then load the `overrides` skill for `implement-next` — and for `plan-next`, wh
 
 ## 3. Claim an issue
 
+**Check the review limit first** when `max_in_review` is set in config and no issue key was given. Count the stories waiting for review with the `tasks` skill's `count in_review`. At or above the limit, start no new story: only a story sent back from review may be claimed, because reworking it is what lets a review finish. Take the eligible issues from `tasks find implementation`, keep those that already have a feature branch (`git ls-remote --heads origin "feature/<KEY>*"` — step 4 hands such a story to `revise-story`), and claim one with `claim implementation among <keys>`. If none is left, say "Implementation paused: N stories awaiting review (max_in_review: M)." and end the iteration, as when no work is available. A missing key means no limit. An issue key given as an argument is a person's explicit request and skips the check.
+
+The count is of `In Review` items, whatever the branching mode: direct mode opens no PRs, so it only counts the stories that got a branch through `needs-branch`. The limit is soft: concurrent sessions can each count N−1 and claim, overshooting by up to the number of implementer sessions. That is accepted; do not re-count after claiming. The limit only gates claiming here — anything else that works on In Review items (keeping PRs mergeable, answering review comments) does not read it.
+
 - **No argument**: claim the next implementation-eligible issue with the `tasks` skill's `claim implementation`. If there is no eligible issue, say "No implementation work available." and end the iteration — the loop cadence handles waiting.
 - **With an issue key argument**: `claim implementation <key>` — view that issue, assign it to yourself, and transition it to `In Progress` (best effort) instead of searching.
 

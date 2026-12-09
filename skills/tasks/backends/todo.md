@@ -74,6 +74,7 @@ This is a bulk, one-time correction — normal operation only ever adds one id a
 ## Other operations
 
 - **List**: the items in the file, top to bottom; `open` means checkbox `[ ]`, `[>]`, `[~]`, `[?]` or `[p]` (not `[x]`).
+- **Count**: the lines whose checkbox is a status asked for, per the status table. In Progress and In Review share `[>]`, so counting either counts every `[>]` item — an item a human left In Progress after a blocked iteration included, which is also waiting on a person.
 - **View**: find the line whose text starts with `TODO-<n>` (or, for a legacy item, line `<n>` itself). The line and the indented lines beneath it are the complete item; the file has no types, links or attachments, so every item is in scope and `scoped` changes nothing.
 - **Comment**: insert an indented note line **below the item and below any notes already there**, so notes stay in the order they were written: `  - Note: <text>`. A multi-line comment becomes one indented `- Note:` line per line of text, keeping the same indentation.
 - **List comments**: the indented `- Note:` lines beneath the item, in file order. This file has no authors or timestamps, so a reader tells notes apart by their content alone — which is why `refine-story` marks its own with a fixed first line.

@@ -23,6 +23,10 @@ Plan in the checkout as it is. It is often shared with an implementer session or
 
 ## 3. Claim an issue
 
+**Check the planning limit first** when `max_planned_ahead` is set in config and no issue key was given. Count the plans waiting with the `tasks` skill's `count awaiting_plan_review plan_approved`: plans a human has not reviewed yet, and approved plans no implementer has picked up. Each of them goes staler with every commit to the default branch. When the count is at or above the limit, say "Planning paused: N plans waiting (max_planned_ahead: M)." and end the iteration, as when no work is available. A missing key means no limit. An issue key given as an argument is a person's explicit request and skips the check.
+
+The limit is soft: sessions planning concurrently can each count N−1 and claim, overshooting by up to the number of planner sessions. That is accepted; do not re-count after claiming.
+
 - **No argument**: claim the next planning-eligible issue with the `tasks` skill's `claim planning`. If there is no eligible issue, say "No planning work available." and end the iteration — the loop cadence handles waiting.
 - **With an issue key argument**: `claim planning <key>` — view that issue, assign it to yourself, and transition it to `Planning` (best effort) instead of searching.
 
