@@ -68,7 +68,7 @@ Issue state drives everything; the board is your monitor.
 
 1. An issue starts in **To Do** (or as an open unassigned GitHub issue / `[ ]` TODO item).
 2. If it needs planning (`needs-plan` label, or `plan_by_default: true` in config), a planner session claims it, writes `plans/<KEY>.md`, pushes it, and transitions the issue to **Awaiting Plan Review**.
-3. A human reviews the plan and transitions the issue to **Plan Approved** (or the status `statuses.plan_approved` names).
+3. A human reviews the plan and transitions the issue to **Plan Approved** (or the status `statuses.plan_approved` names). To have the plan changed, comment on it and move the issue back to its initial status; the next planner revises the existing plan and puts it back up for review. With `auto_revise_plan: true` you don't need to move it: the comment is enough, whether on the issue, on the plan's commit or on a PR.
 4. An implementer session claims it and implements it, following the approved plan — or, where `auto_plan` is on, writing its own plan first and treating it as approved when the issue never went through planning. It runs the tests, pushes, and transitions the issue to **Done** — or opens a PR and transitions to **In Review** when feature branches are enabled.
 5. To send an implementation back, move it to **Plan Approved**. The next implementer fixes the existing branch, answers the review and returns the story to **In Review**. With `auto_revise_implementation: true` you don't need to move it: review comments are enough, whether on the PR, on a commit or on the issue.
 

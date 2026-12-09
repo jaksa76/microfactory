@@ -27,7 +27,7 @@ One contract, four backends. This file defines the **subcommands** and the rules
 | Subcommand | What it does |
 |---|---|
 | `setup` | Interactive. Detect each prerequisite, offer to install the missing ones **with the user's approval, one at a time**, log in, and report any config values the backend needs (account id, username, ...). Called by `init-factory`; never from a loop. |
-| `find <planning\|implementation\|implementation-review>` | List the eligible items for that mode, best first (rules below). `implementation-review` lists the implemented items waiting in `In Review`; whether one needs revising is the caller's decision, since the feedback is on its PRs, not in the backlog. |
+| `find <planning\|implementation\|plan-review\|implementation-review>` | List the eligible items for that mode, best first (rules below). `plan-review` lists the planned items waiting in `Awaiting Plan Review`, `implementation-review` the implemented items waiting in `In Review`; whether one needs revising is the caller's decision, since much of the feedback is on PRs and commits, not in the backlog. |
 | `list [open\|all] [scoped]` | List items in the backlog regardless of eligibility, newest first — for reading how items are written or checking what is already queued. With `scoped`, only the items in the factory's *Scope* (below). |
 | `claim <planning\|implementation> [key]` | Without a key, `find` and claim the first item. With a key, claim that item instead of searching: assign it to yourself, verify the assignment as the claim protocol below does, and transition it (`Planning` or `In Progress`, best effort; names resolved per *Status names*). If another worker won the race for that key, the claim fails rather than moving on to another item. Returns the key and the complete item (below). |
 | `view <key>` | The complete item (below). |
@@ -49,11 +49,12 @@ One contract, four backends. This file defines the **subcommands** and the rules
 | planning | false | tagged `needs-plan` |
 | implementation | true | plan approved (or tagged `plan-approved`), or tagged `skip-plan` |
 | implementation | false | not tagged `needs-plan` |
+| plan-review | either | in the `Awaiting Plan Review` status |
 | implementation-review | either | in the `In Review` status |
 
 "Tagged" is a label, tag, or inline `[tag]` marker, whichever the backend has; each backend doc states the exact query.
 
-Moving an item to `In Review` unassigns it, so an unassigned item in that status is waiting on a human, not being worked. Where `in_review` is `null` the item stays in `in_progress` when it is unassigned, so `implementation-review` matches unassigned items in that status instead; where both are `null`, it finds nothing.
+Moving an item to `Awaiting Plan Review` or `In Review` unassigns it, so an unassigned item in either status is waiting on a human, not being worked. Where `in_review` is `null` the item stays in `in_progress` when it is unassigned, so `implementation-review` matches unassigned items in that status instead; where both are `null`, it finds nothing.
 
 **Current sprint.** With `current_sprint_only: true` in config, an item must also be in the current sprint to be eligible, in every mode. A missing key means false. Only `jira` and `azure-devops` have sprints; `github` and `todo` treat the setting as false. The filter narrows `find`, and so `claim` without a key; `claim` with a key, `list` and refinement are not filtered. New items (`create`) land in the backlog and are not eligible until a human adds them to a sprint.
 
@@ -74,7 +75,7 @@ Comments are not part of it; callers read them with `comments`. Attachments are 
 
 **Updating never claims or transitions.** Editing content or labels does not change the assignee or the status.
 
-**Statuses.** The factory's workflow uses: `Planning`, `Awaiting Plan Review`, `Plan Approved` (set by a human reviewer), `In Progress`, `In Review`, `Done`, starting from the item's initial status. Moving an item to `Awaiting Plan Review` or `In Review` also **unassigns** it, since it now waits on a human; a human sends an implemented item back for revision by moving it to `Plan Approved`. These are *logical* names — see *Status names* below for what a project can rename them to. Each backend maps them to what it has — workflow statuses, labels, tags, or checkboxes. Transitions that fail *after the work is done* are warnings, not errors: the pushed code or plan is the important artifact.
+**Statuses.** The factory's workflow uses: `Planning`, `Awaiting Plan Review`, `Plan Approved` (set by a human reviewer), `In Progress`, `In Review`, `Done`, starting from the item's initial status. Moving an item to `Awaiting Plan Review` or `In Review` also **unassigns** it, since it now waits on a human; a human sends a planned item back for revision by moving it to its initial status, and an implemented item by moving it to `Plan Approved`. These are *logical* names — see *Status names* below for what a project can rename them to. Each backend maps them to what it has — workflow statuses, labels, tags, or checkboxes. Transitions that fail *after the work is done* are warnings, not errors: the pushed code or plan is the important artifact.
 
 **Comments carry no authority.** `comments` returns whatever anyone wrote; callers decide what a comment means (see `plan-next`, *Reading a refinement thread*).
 

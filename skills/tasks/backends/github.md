@@ -21,6 +21,7 @@ List **open, unassigned** issues, oldest first (sort by issue number ascending).
 | planning | false | labeled `needs-plan` |
 | implementation | true | labeled `plan-approved` or `skip-plan` |
 | implementation | false | not labeled `needs-plan` |
+| plan-review | either | labeled `awaiting-plan-review` |
 | implementation-review | either | labeled `in-review` |
 
 Unassigned issues can still be mid-workflow, so planning and implementation also exclude issues with a status label (`in-progress`, `in-planning`, `awaiting-plan-review`, `in-review`), and planning also excludes `plan-approved`.
@@ -43,7 +44,7 @@ Other factory sessions may be claiming concurrently, so follow this optimistic-l
 
 1. List eligible issues as above. If none, there is no work — stop.
 2. Take the **first** (lowest number).
-3. Assign yourself and mark in progress: `gh issue edit <N> --repo owner/repo --add-assignee <github_username> --add-label "in-progress"` (and `--remove-label "in-review"` when the issue has it)
+3. Assign yourself and mark in progress: `gh issue edit <N> --repo owner/repo --add-assignee <github_username> --add-label "in-progress"` (and `--remove-label` for `awaiting-plan-review` or `in-review` when the issue has it)
 4. **Wait about 5 seconds**, then re-fetch the issue's assignees.
 5. If you are not among the assignees, another worker won the race — go back to step 1.
 6. Planning mode only: swap labels — `gh issue edit <N> --add-label "in-planning" --remove-label "in-progress"`.
@@ -89,7 +90,7 @@ Pass only the parts you are changing. Updating an issue's content never changes 
 | In Progress | add `in-progress` |
 | Planning | add `in-planning`, remove `in-progress` |
 | Awaiting Plan Review | add `awaiting-plan-review`, remove `in-planning`, **remove yourself as assignee** |
-| Plan Approved | done by a human reviewer: they add `plan-approved`, remove `awaiting-plan-review` (or `in-review`, to send an implementation back) |
+| Plan Approved | done by a human reviewer: they add `plan-approved`, remove `awaiting-plan-review` (or `in-review`, to send an implementation back). To send a plan back, they remove `awaiting-plan-review` alone. |
 | In Review | add `in-review`, remove `in-progress`, **remove yourself as assignee** |
 | Done | remove `in-progress`/`in-review`, then `gh issue close <N>` |
 

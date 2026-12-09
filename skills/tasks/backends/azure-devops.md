@@ -66,7 +66,7 @@ With `order_by: priority`, order by `[Microsoft.VSTS.Common.Priority] ASC` first
 
 With `current_sprint_only: true`, add `AND [System.IterationPath] = @CurrentIteration('[<project>]\<azure_devops_team>')`. The macro only picks the sprint, and teams often share sprints, so it is `AREAS` that keeps the result to the team's own items. Without a team, or with a team name that does not exist, the query fails with `VS402612` instead of matching nothing. A team with no current sprint has nothing eligible.
 
-`[System.StateCategory]` is not a WIQL field, so conditions match state names. `INITIAL` below stands for `[System.State] IN (<initial>)`, `APPROVED` for `[System.State] IN (<plan_approved>)` and `IN_REVIEW` for `[System.State] IN (<in_review>)`, where `<initial>`, `<plan_approved>` and `<in_review>` are the configured names (`<in_review>` is the `in_progress` names when `in_review` is `null`), single-quoted and comma-separated (`'New', 'To Do', 'Proposed'` by default; escape a `'` by doubling it; `<story_type>` is formatted the same way). `NOT CONTAINS` also matches items with no tags:
+`[System.StateCategory]` is not a WIQL field, so conditions match state names. `INITIAL` below stands for `[System.State] IN (<initial>)`, `AWAITING_PLAN_REVIEW` for `[System.State] IN (<awaiting_plan_review>)`, `APPROVED` for `[System.State] IN (<plan_approved>)` and `IN_REVIEW` for `[System.State] IN (<in_review>)`, where `<initial>`, `<awaiting_plan_review>`, `<plan_approved>` and `<in_review>` are the configured names (`<in_review>` is the `in_progress` names when `in_review` is `null`), single-quoted and comma-separated (`'New', 'To Do', 'Proposed'` by default; escape a `'` by doubling it; `<story_type>` is formatted the same way). `NOT CONTAINS` also matches items with no tags:
 
 | Mode | plan_by_default | Conditions |
 |---|---|---|
@@ -74,9 +74,10 @@ With `current_sprint_only: true`, add `AND [System.IterationPath] = @CurrentIter
 | planning | false | `INITIAL AND [System.Tags] CONTAINS 'needs-plan'` |
 | implementation | true | `(APPROVED OR (INITIAL AND [System.Tags] CONTAINS 'skip-plan'))` |
 | implementation | false | `INITIAL AND [System.Tags] NOT CONTAINS 'needs-plan'` |
+| plan-review | either | `AWAITING_PLAN_REVIEW` |
 | implementation-review | either | `IN_REVIEW` |
 
-Expand `TYPES`, `AREAS`, `INITIAL`, `APPROVED` and `IN_REVIEW` in the query; WIQL has no macros of its own for them. A planned item leaves the initial state, so it cannot be planned twice.
+Expand `TYPES`, `AREAS`, `INITIAL`, `AWAITING_PLAN_REVIEW`, `APPROVED` and `IN_REVIEW` in the query; WIQL has no macros of its own for them. A planned item leaves the initial state, so it cannot be planned twice.
 
 WIQL does **not** error on a state, type or area name that does not exist — it just matches nothing, so a state renamed after `init-factory` ran makes the factory look idle. When a `find` returns no items, say which state names, types and areas the query used, and the team when the sprint filter is on, so that an idle factory and a stale name can be told apart.
 

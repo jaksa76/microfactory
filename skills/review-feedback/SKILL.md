@@ -1,6 +1,6 @@
 ---
 name: review-feedback
-description: Gather the unaddressed review feedback on a story's implementation or plan from every place a reviewer can leave it — PR reviews and comments, comments on commits, and the issue's comments — and say whether there is any. Takes `implementation <KEY>` or `plan <KEY>`. Loaded by implement-next to decide whether a story in review needs revising, and by revise-story to collect what to fix. Read-only.
+description: Gather the unaddressed review feedback on a story's implementation or plan from every place a reviewer can leave it — PR reviews and comments, comments on commits, and the issue's comments — and say whether there is any. Takes `implementation <KEY>` or `plan <KEY>`. Loaded by implement-next and plan-next to decide whether a story in review needs revising, and by revise-story and revise-plan to collect what to fix. Read-only.
 ---
 
 # Review feedback

@@ -1,6 +1,6 @@
 ---
 name: plan-next
-description: Run one planning iteration of the microfactory — claim the next planning-eligible issue from the configured backend, explore the codebase, write plans/<KEY>.md, push it, and put the issue up for plan review. Intended as a /loop target (e.g. /loop 10m /microfactory:plan-next); also takes an optional issue key to plan a specific issue.
+description: Run one planning iteration of the microfactory — claim the next planning-eligible issue from the configured backend, explore the codebase, write plans/<KEY>.md, push it, and put the issue up for plan review. Hands stories whose plan was sent back — or, with auto_revise_plan on, plans awaiting review with unaddressed feedback — to revise-plan. Intended as a /loop target (e.g. /loop 10m /microfactory:plan-next); also takes an optional issue key to plan a specific issue.
 ---
 
 # Plan the next issue
@@ -23,14 +23,20 @@ Plan in the checkout as it is. It is often shared with an implementer session or
 
 ## 3. Claim an issue
 
-- **No argument**: claim the next planning-eligible issue with the `tasks` skill's `claim planning`. If there is no eligible issue, say "No planning work available." and end the iteration — the loop cadence handles waiting.
+- **No argument**: with `auto_revise_plan: true`, first look for a plan to revise (below). Otherwise, or when there is none, claim the next planning-eligible issue with the `tasks` skill's `claim planning`. If there is no eligible issue, say "No planning work available." and end the iteration — the loop cadence handles waiting.
 - **With an issue key argument**: `claim planning <key>` — view that issue, assign it to yourself, and transition it to `Planning` (best effort) instead of searching.
+
+**Plans to revise.** With `auto_revise_plan: true`, a plan awaiting review that has drawn feedback does not wait for a human to send it back. List the candidates with the `tasks` skill's `find plan-review`. Taking them best first, check each one with the `review-feedback` skill for `plan <KEY>`, which reads the issue's comments, the plan's commits' comments and any PR that changes the plan. Claim the first story that has unaddressed feedback with `claim planning <key>`. If that claim fails because another worker won it, go on to the next candidate. Plans with no unaddressed feedback are left alone: the review is still pending, and approving is a human's call. A missing `auto_revise_plan` key means **false**, so a plan is revised only after a human sends it back.
+
+Revisions come before new plans: a plan in review is closer to done, and a reviewer who has just commented is waiting for the answer.
 
 **Read the complete issue** the claim returned (the `tasks` skill's *The complete item*), not just its title and description. Acceptance criteria and the project's other content fields are requirements, as binding as the description. Look at the parent when the issue leans on it for context. Download the attachments that bear on the change — mockups, screenshots, specs — into a temporary directory outside the checkout and look at them. They never go into the repository, so the plan says what in them matters.
 
 **Then read the issue's comments** with the `tasks` skill's `comments`. Refinement happens in the thread, not in the issue body — `refine-story` posts questions there and the product owner answers beneath them, so the thread is part of the specification. See *Reading a refinement thread* at the end of this skill.
 
 **Get context** If the issue is child of a larger story, feature or epic, read the parent issue to understand the broader context and how this issue fits into the overall plan. This helps ensure that the proposed change aligns with the larger objectives and dependencies. If there are plans for relevant unimplemented sibling issues, read them as well to understand potential interactions and dependencies. If the siblings aren't relevant or they have been implemented, skip them.
+
+**If the story already has a plan** — `plans/<KEY>.md` exists on the branch plans are published to — it was sent back from review: load the `revise-plan` skill and follow it instead of the steps below.
 
 ## 4. Analyze the change
 

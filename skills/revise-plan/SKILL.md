@@ -1,0 +1,34 @@
+---
+name: revise-plan
+description: Revise a story's plan from its review feedback — a reviewer commented on the plan and a human moved the story back to its initial status, or, with auto_revise_plan on, plan-next found unaddressed feedback on a plan still Awaiting Plan Review. Gathers the unaddressed feedback, corrects the existing plans/<KEY>.md, pushes it, replies to the feedback and puts the story back up for plan review. Loaded by plan-next when the claimed story already has a plan; also takes an issue key to revise a specific plan.
+---
+
+# Revise a plan
+
+The story already has a plan under review that drew feedback. Correct that plan; do not start over. Do **not** implement anything.
+
+## 1. Claim
+
+When `plan-next` handed the story over, it is already claimed and read — skip to step 2. With an issue key argument, do `plan-next` steps 1–3 for that key first.
+
+## 2. Gather the feedback
+
+Gather the feedback that has not been addressed yet with the `review-feedback` skill, for `plan <KEY>`: the issue's comments, the comments on the plan's commits, and any PR that changes it. Weigh it as `plan-next`'s *Reading a refinement thread* describes. An answer in the refinement thread that is newer than the plan is feedback too.
+
+If you cannot tell why the plan was sent back, comment on the story asking, leave it in `Planning`, and stop.
+
+## 3. Revise
+
+Read `plans/<KEY>.md` from the branch plans are published to. Redo `plan-next`'s analysis (its step 4) as far as the feedback reaches — a reviewer who picks a different alternative in **Choices** changes **Files to Change** and **Risks** too — and edit the plan in place, keeping its sections (`plan-next` step 5). Where the feedback settles a product question, record the answer in the **Summary**, as for a refinement thread.
+
+The plan must still be executable by another agent with no context beyond the repo and the plan, so do not write it as a diff against the previous version or refer to the review for the reasons.
+
+## 4. Publish and hand back
+
+1. Publish as `plan-next` step 6 describes, with the commit message `Revise plan for <KEY>`. Its step 2 link comment is replaced by the replies below.
+2. Reply to each piece of feedback where it was left — the issue, the commit, or the PR thread — with how the plan now addresses it, or why it does not. `review-feedback` counts a reply only in the place the feedback is, so an answer given elsewhere leaves it looking unaddressed.
+3. Transition the story to `Awaiting Plan Review`.
+
+On the `todo` backend, do 2–3 before 1 and commit the item with the plan, as `plan-next` step 6 says for its own steps.
+
+Handle **one issue per iteration**.

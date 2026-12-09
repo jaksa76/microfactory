@@ -26,7 +26,7 @@ The workflow's statuses, each overridable under `statuses:` in config (see the `
 | `in_review` | `In Review` |
 | `done` | `Done` |
 
-Below, `<initial>`, `<plan_approved>` and `<in_review>` stand for the configured names (`<in_review>` is the `in_progress` names when `in_review` is `null`), double-quoted and comma-separated (`"To Do"`; with a list, `"To Do", "Open"`). Escape a `"` or `\` inside a name. `<story_type>` is formatted the same way (`"Story"` by default).
+Below, `<initial>`, `<awaiting_plan_review>`, `<plan_approved>` and `<in_review>` stand for the configured names (`<in_review>` is the `in_progress` names when `in_review` is `null`), double-quoted and comma-separated (`"To Do"`; with a list, `"To Do", "Open"`). Escape a `"` or `\` inside a name. `<story_type>` is formatted the same way (`"Story"` by default).
 
 ## Finding eligible issues
 
@@ -38,6 +38,7 @@ Search with `acli jira workitem search --jql "<JQL>" --json --paginate`. Build t
 | planning | false | `status IN (<initial>) AND labels IN ("needs-plan")` |
 | implementation | true | `(status IN (<plan_approved>) OR (status IN (<initial>) AND labels IN ("skip-plan")))` |
 | implementation | false | `status IN (<initial>) AND (labels NOT IN ("needs-plan") OR labels is EMPTY)` |
+| plan-review | either | `status IN (<awaiting_plan_review>)` |
 | implementation-review | either | `status IN (<in_review>)` |
 
 With `current_sprint_only: true`, add `AND sprint in openSprints()`. It matches an issue in any open sprint, and nothing when no sprint is open, as on a Kanban board or between sprints.
