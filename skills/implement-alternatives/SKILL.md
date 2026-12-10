@@ -1,0 +1,40 @@
+---
+name: implement-alternatives
+description: Build two or three alternative implementations of one story, each on its own feature branch with its own PR, so a reviewer can compare them working and pick one. The alternatives come from the Choices of the story's plan, or are researched when there is no plan; typically different architectural approaches or different UX. Loaded by implement-next for a story labelled make-alternatives; also takes an issue key to build alternatives for a specific story.
+---
+
+# Implement alternatives
+
+One story, several implementations: a reviewer compares them and keeps one. Each alternative is a complete, tested, reviewed implementation, not a sketch.
+
+## 1. Claim
+
+When `implement-next` handed the story over, it is already claimed and read — skip to step 2. With an issue key argument, do `implement-next` steps 1–3 for that key first.
+
+## 2. Choose the alternatives
+
+- **`plans/<KEY>.md` exists:** build the approaches its **Choices** section names: the chosen one and the alternatives it weighed. Leave out an alternative the plan rejected for a reason that rules it out (it cannot meet an acceptance criterion, the project forbids the library), not merely one it liked less.
+- **No plan:** do `plan-next`'s analysis (its step 4) and research the approaches the story allows.
+
+Build two or three that differ in what a reviewer would choose between: the architecture, the UX, the library. Variants of one design are not alternatives. If only one approach survives, say so in your report and carry on as `implement-next` would from its step 5, on a feature branch.
+
+Give each alternative a short slug (`server-render`, `modal`, `inline-edit`).
+
+## 3. Build each alternative
+
+The `make-alternatives` label means feature branches, whatever `feature_branches` or a `skip-branch` label says: alternatives cannot be compared on the default branch. For each alternative, from the latest default branch:
+
+1. Create `feature/<KEY>-<slug>`.
+2. Follow `implement-next` steps 6–8 with this alternative as the plan. The cold reviewer gets the alternative's description in place of the plan. Branches share nothing: an alternative is built as if the others did not exist.
+3. Commit, push the branch, and open a PR against the default branch titled `[<KEY>] <summary> (alternative: <slug>)`. Its body references the issue, says what this alternative does differently and what it costs, and links the sibling PRs (edit the earlier PRs' bodies once the last one is open).
+
+If one alternative cannot be completed (its tests cannot be made to pass), push nothing broken for it, and say in the issue comment what blocked it. The others still go to review. If none can be completed, do what `implement-next` step 9 says for a blocked implementation.
+
+## 4. Hand over to review
+
+1. Comment on the issue with one line per alternative: its slug, its PR, and the trade-off a reviewer should weigh. End with what to do: merge the PR to keep and close the others.
+2. Transition the issue to `In Review`.
+
+Issue updates after the code is pushed are best effort, as in `implement-next` step 9.
+
+Then do `implement-next` step 10.

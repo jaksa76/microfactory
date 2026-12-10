@@ -13,7 +13,7 @@ When `implement-next` handed the story over, it is already claimed and read — 
 
 ## 2. Find the existing work and its feedback
 
-- Check out the story's existing branches (`feature/<KEY>`). Merge the latest default branch into a branch only when it conflicts with it (`git merge-tree --write-tree origin/<default> HEAD` reports conflicts, or the PR shows as conflicting); otherwise leave it as it is, since every push re-runs the PR's CI and testing against the latest default branch is the merge queue's or branch protection's job. Merge rather than rebase: the reviewer has already seen these commits.
+- Check out the story's existing branches (`feature/<KEY>`, or `feature/<KEY>-<slug>` for each alternative `implement-alternatives` built). Leave out an alternative whose PR was closed without merging: the reviewer rejected it, so it is not reopened in step 4. Merge the latest default branch into a branch only when it conflicts with it (`git merge-tree --write-tree origin/<default> HEAD` reports conflicts, or the PR shows as conflicting); otherwise leave it as it is, since every push re-runs the PR's CI and testing against the latest default branch is the merge queue's or branch protection's job. Merge rather than rebase: the reviewer has already seen these commits.
 - Gather the feedback that has not been addressed yet with the `review-feedback` skill, for `implementation <KEY>`: the PRs, the comments on the branches' commits and the story's comments. Weigh it as `plan-next`'s *Reading a refinement thread* describes.
 
 If you cannot tell why the story was sent back, comment on the story asking, leave it In Progress, and stop.

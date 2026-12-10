@@ -38,13 +38,14 @@ Revisions come before new plans: a plan in review is closer to done, and a revie
 
 **Then read the issue's comments** with the `tasks` skill's `comments`. Refinement happens in the thread, not in the issue body — `refine-story` posts questions there and the product owner answers beneath them, so the thread is part of the specification. See *Reading a refinement thread* at the end of this skill.
 
-**Get context.** A story planned as if it were the last can pick a design the next story has to undo, or duplicate one already planned. Read three kinds of neighbour:
+**Get context.** A story planned as if it were the last can pick a design the next story has to undo, or duplicate one already planned. Read four kinds of neighbour:
 
 - **The parent.** When the issue is a child of a larger story, feature or epic, read the parent to see how this issue fits into it.
 - **Behind it: the plans in flight.** These are the stories with a plan that is not implemented yet. They are changes that land before this one. List them with the `tasks` skill's `list in awaiting_plan_review plan_approved`, leave out this issue, and read each one's `plans/<KEY>.md` in full from the default branch (`git show origin/<default>:plans/<KEY>.md` when the checkout is elsewhere). An item without a plan file has nothing to read. When there are more than about ten, read the **Summary** and **Files to Change** of each, and the rest only of those that touch what this issue touches.
+- **Beside it: the work in review.** These are stories already implemented on a feature branch that is not merged yet, so they land before or alongside this one. List them with `git branch -r --no-merged origin/<default> --list "origin/feature/*"` (after step 2's fetch), leave out this issue's own branches, and take each one's changed files with `git diff --name-only origin/<default>...<branch>`. Only the file lists for now; step 5 reads the diffs that matter.
 - **Ahead of it: the next stories.** These are the first `plan_lookahead` items of `tasks find planning` and of `tasks find implementation`, leaving out this issue. Read only the title and description `find` returns and do not `view` each, so the cost stays bounded. A missing `plan_lookahead` key means 5, and 0 turns the lookahead off.
 
-Use them to choose a design that builds on the plans in flight rather than around them and leaves room for what is coming. Name the dependencies and the files this plan shares with another in the plan's **Context** and **Risks**. Never design for a future story: doing so is speculative generality, and that story may change or never come.
+Use them to choose a design that builds on the plans in flight and the work in review rather than around them, and leaves room for what is coming. Name the dependencies and the files this plan shares with another in the plan's **Context** and **Risks**. Never design for a future story: doing so is speculative generality, and that story may change or never come.
 
 **If the story already has a plan** — `plans/<KEY>.md` exists on the branch plans are published to — it was sent back from review: load the `revise-plan` skill and follow it instead of the steps below.
 
@@ -66,11 +67,13 @@ Write `plans/<KEY>.md` with these sections:
 
 - **Summary** — what the issue asks for
 - **Context** — current mechanisms relevant to the issue and relation to other plans
-- **Choices** — the chosen approach and any design/architecture alternatives considered with pros and cons
+- **Choices** — the chosen approach and any design/architecture alternatives considered with pros and cons. For an issue labelled `make-alternatives`, name the two or three approaches worth building and pre-select none: `implement-alternatives` builds each of them
 - **Files to Change** — concrete files, with functions to modify or add in each
 - **Risks / Edge Cases** — risks, edge cases, dependencies
 
 The plan must be executable by another agent with no context beyond the repo and the plan itself.
+
+**Check for overlaps.** Compare **Files to Change** with the files each plan in flight lists in its own **Files to Change**, and with the files each branch in review changes. For each overlap, read what the other change does in those files (its plan, or `git diff origin/<default>...<branch> -- <files>`) and make the plan build on it: describe those files as they will be once the other change lands, name that story in **Context**, and say in **Risks** which of the two has to land first and where they will conflict. An overlap does not stop planning, and the plan never takes over the other story's work.
 
 ## 6. Publish and request review
 

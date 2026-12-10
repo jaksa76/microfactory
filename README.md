@@ -76,7 +76,7 @@ Every implemented diff is reviewed before it is committed. By default that revie
 
 Two optional WIP limits keep work from piling up in front of people: `max_planned_ahead` pauses the planner while that many plans wait for review or implementation, and `max_in_review` stops the implementer starting new stories while that many wait for review (it still reworks stories sent back). Without them, nothing stops planning from running ahead of review, or PRs from piling up.
 
-Labels tune behavior per issue: `needs-plan` / `skip-plan` for planning, `needs-branch` / `skip-branch` for feature branches, `needs-review` / `skip-review` for the cold review (`skip-*` wins).
+Labels tune behavior per issue: `needs-plan` / `skip-plan` for planning, `needs-branch` / `skip-branch` for feature branches, `needs-review` / `skip-review` for the cold review (`skip-*` wins). `make-alternatives` has the implementer build two or three alternative implementations, each on its own branch and PR, for a reviewer to pick from.
 
 On Jira and Azure DevOps the factory works on stories only — `Story` on Jira, the process's story type on Azure DevOps — and `story_type` names another type, or several. On Azure DevOps, `azure_devops_team` limits it to that team's area paths: give the factory a team of its own, and handing it a story is moving the story into that team's area. `current_sprint_only: true` limits planning and implementation to the current sprint, so the rest of the backlog waits until it is pulled into one. `order_by` picks the next issue by backlog rank (the default) or by priority, with rank breaking ties.
 

@@ -31,6 +31,7 @@ skills/
   customize/       add, change, list, explain, extract and remove those override files (interactive)
   plan-next/       one planning iteration (/loop target)
   implement-next/  one implementation iteration (/loop target)
+  implement-alternatives/ build 2–3 alternative implementations of a story, one feature branch and PR each
   revise-story/    rework a story sent back from review: fix its existing branches/PRs
   revise-plan/     rework a plan from its review feedback: correct the existing plans/<KEY>.md
   review-feedback/ gather unaddressed review feedback (PRs, commit comments, issue comments) on an implementation or plan
