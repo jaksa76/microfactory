@@ -27,7 +27,7 @@ Follow `implement-next` steps 6–8 with the feedback as the specification for t
 
 ## 4. Push and hand back
 
-1. Commit and push the existing branches: all the feedback in one commit and one push per branch, because each push re-runs the PR's CI.
+1. Commit and push the existing branches: all the feedback in one commit and one push per branch, because each push re-runs the PR's CI. Push to the story's existing branches only, in every repository the story changed: never push a new branch for the revision (no `-v2` or `-fix` copies) and never force-push, so each PR keeps its branch and its history. Delete any temporary local branch before the iteration ends.
 2. Reply to each piece of feedback where it was left — the PR thread, the commit, or the story — with how it was addressed, or why not. For a group fixed once, reply in every place of the group with the same commit, and name the other places it answers. `review-feedback` counts a reply only in the place the feedback is, so an answer given elsewhere leaves it looking unaddressed. Reopen a closed PR, or open a new one referencing it if it cannot be reopened.
 3. Transition the story to `In Review`.
 
