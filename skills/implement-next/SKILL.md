@@ -107,7 +107,7 @@ Pre-existing problems elsewhere are out of scope: file them as a task with `task
 
 **Feature-branch mode:**
 1. Push the feature branch.
-2. Open a PR against the default branch: title `[<KEY>] <summary>`, body referencing the issue.
+2. Open a PR against the default branch: title `[<KEY>] <summary>`, body referencing the issue. On Azure Repos from Windows, send the body as the Azure DevOps backend's *Multi-line text on Windows* says.
 3. Comment the PR URL on the issue and transition it to `In Review`.
 
 **Direct mode:**

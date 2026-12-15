@@ -22,10 +22,13 @@ If you cannot tell why the story was sent back, comment on the story asking, lea
 
 Follow `implement-next` steps 6–8 with the feedback as the specification for this iteration, correcting `plans/<KEY>.md` where the feedback contradicts it. The cold reviewer also gets the feedback and the branch's full diff against the default branch, and checks that each item was addressed.
 
+- **One fix per cause.** Before fixing, group the feedback by cause: the same point raised by two reviewers, the same problem in two parts of the change, the same rule broken in several files. Fix each group once.
+- **A cited rule applies to the whole change.** When feedback cites a written rule of the project (its `CLAUDE.md`, a coding guideline), apply it to every file the branch changes, not only the line commented on, so the reviewer does not find it again. The cold reviewer checks the whole diff against that rule too.
+
 ## 4. Push and hand back
 
 1. Commit and push the existing branches: all the feedback in one commit and one push per branch, because each push re-runs the PR's CI.
-2. Reply to each piece of feedback where it was left — the PR thread, the commit, or the story — with how it was addressed, or why not. `review-feedback` counts a reply only in the place the feedback is, so an answer given elsewhere leaves it looking unaddressed. Reopen a closed PR, or open a new one referencing it if it cannot be reopened.
+2. Reply to each piece of feedback where it was left — the PR thread, the commit, or the story — with how it was addressed, or why not. For a group fixed once, reply in every place of the group with the same commit, and name the other places it answers. `review-feedback` counts a reply only in the place the feedback is, so an answer given elsewhere leaves it looking unaddressed. Reopen a closed PR, or open a new one referencing it if it cannot be reopened.
 3. Transition the story to `In Review`.
 
 Then do `implement-next` step 10.

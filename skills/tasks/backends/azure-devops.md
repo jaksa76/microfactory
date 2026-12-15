@@ -21,6 +21,10 @@ Prerequisites: the Azure CLI, its `azure-devops` extension, and a login.
 
 `setup` stops after listing the states: no mapping exists yet at that point, so whether the process has the states the factory needs is checked later, under *Checking the mapping*.
 
+## Multi-line text on Windows
+
+On Windows `az` is `az.cmd`, a batch file. A multi-line value passed through it from another program — a work item's `--description`, a comment's `--discussion`, a pull request's `--description` — can be cut at its first line break, and `az` output drops characters the console code page lacks, such as emoji, so text read back through it is not what is stored. On Windows, send multi-line text with the REST API instead: write the JSON body to a UTF-8 file and send it with `curl --data-binary @<file>` and a token from `az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv` (`POST`/`PATCH .../_apis/git/repositories/<repo id>/pullrequests[/<id>]?api-version=7.1` for a pull request, `POST .../_apis/wit/workItems/<id>/comments?api-version=7.1-preview.4` for a comment). Read it back with `curl` and decode it as UTF-8. `az devops invoke` does not send `PATCH` to pull requests. Before replacing a description, keep a copy of the old text.
+
 ## Status names
 
 The factory's statuses are the work item's own `System.State`, as on Jira; only the opt-in flags (`needs-plan`, `skip-plan`, `needs-refinement`, …) are **tags** (`System.Tags`), as Jira's are labels. Each is overridable under `statuses:` in config (see the `tasks` skill, *Status names*); a default that is a list is how the standard processes' own names are covered.
