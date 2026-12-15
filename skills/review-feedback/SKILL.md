@@ -32,6 +32,8 @@ The second condition is what lets a revision answer a point without changing any
 
 Feedback that is newer than the last change but sits in a place you never replied in is unaddressed, even when you answered the same point elsewhere — reply in each place.
 
+**Compare instants, not clock readings.** The sources give their times in different zones: the hosts' APIs in UTC (`...Z`), git in the committer's local time with an offset, a task backend in its account's or project's zone. Convert every time to UTC before comparing it with another, "now" for the quiet period included. Take commit times with their offset (`git log --format=%cI`), never in a format that drops it. Read a time that carries no zone or offset in the zone its source uses. When that zone cannot be known, count the feedback as unaddressed: answering a point twice costs a reply, while a reply missed because a local time was compared with a UTC one leaves a reviewer waiting.
+
 ## Is the round over
 
 A reviewer often leaves comments one at a time, and every revision push re-runs CI, so a revision should start once the reviewer has finished. The **round is over** when the newest unaddressed feedback is older than `review_quiet_period` from config. A missing key means 15 minutes, and `0` means no wait. A submitted review that requests changes also ends the round, because the reviewer has said they are done.
