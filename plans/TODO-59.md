@@ -113,6 +113,18 @@ The analysis also found defects that this item does not fix, but that tier 1 dep
 - **E2E tests were not run before review**: five threads asked for them, and the late runs found
   four defects. That is `implement-next` step 7's business, not the loop's.
 
+### As built, where this plan said otherwise
+
+Found by the cold review and the todo-backend runs:
+
+- **Claiming.** `work-next` hands the key over with how to claim it: `claim … among <key>` for candidates from `find planning` / `find implementation`, which re-runs `find`, so an item another session took during the (possibly minutes-long) selection is no longer eligible; for a story in review, a fresh `view` before `claim <key>`. A plain keyed claim after a long selection would have let two sessions both pass verification on Jira and GitHub.
+- **Dependencies.** Only the plan's `Depends on` line counts. `blocked by` links are dropped, because the `tasks` contract's linked items carry no link type and naming backends in a workflow skill breaks backend-agnosticism. A dependency in review counts as implemented only when the story itself goes on a feature branch, and `implement-next` step 4 now branches from that dependency's branch (PR still against the default branch, its body naming the story it builds on). A story going straight to the default branch waits for `Done`.
+- **Ordering** in rows 1–2 uses `Depends on` only; the pairwise `merge-base --is-ancestor` check between branches was dropped as expensive for little gain.
+- **Checkout.** `work-next` also pulls when on the default branch (the TODO file and plans must be current to choose), and `implement-next`, `revise-story` and `implement-alternatives` check the default branch out again after pushing a feature branch, so every iteration starts there and the todo backend's TODO file is read from the default branch. Plans are always read from the branch plans are published to, never from the checkout.
+- **Selection overrides.** Rules a project wrote under `implement-next` / `plan-next`'s *Claim an issue* step are applied by `work-next` for those skills' rows.
+- **Not done:** a report of stories revised three or more times. The tick report counts per work type only.
+- **Scale-out advice** excludes the single-user `todo` backend.
+
 ## Context
 
 - **Selection logic is duplicated today.** `plan-next` step 3 (*Plans to revise*, *Check the
@@ -174,7 +186,7 @@ Alternatives considered:
 | `skills/start/SKILL.md` | Runs `work-next` at `loop_interval`. Tick report: `<work type> <KEY> <outcome>`, with session counts per work type and the idle reason. Remove the "planner in a second session" advice. |
 | `skills/start-planning/SKILL.md` | **Delete.** |
 | `skills/init-factory/SKILL.md` | Question 12 becomes one interval. Drop question 13 (the session's role). The config example gets `loop_interval` and loses the two old intervals. Step 6 runs `/microfactory:start`, with no second session. |
-| `skills/overrides/SKILL.md`, `skills/customize/SKILL.md` | Add `work-next` to the skills that read overrides. Overrides that name the moved step titles must now target `work-next`. |
+| `skills/work-next/SKILL.md`, `skills/customize/SKILL.md` | `work-next` carries its own **Project overrides** paragraph (how `customize` finds the skills that read overrides) and applies `plan-next`'s and `implement-next`'s *Claim an issue* overrides to their rows; `customize`'s borrowed-steps rule says so. Overrides that name the moved step titles must now target `work-next`. |
 | `docs/ARCHITECTURE.md` | Layout and config. Replace "Planner and implementer sessions are intentionally separate" and the placement of *WIP limits* with a `work-next` section: the bands, the table, the two rules, dependencies. *Continuous operation and scaling*: scale out by opening identical sessions. |
 | `CLAUDE.md`, `README.md` | Layout: add `work-next/`, remove `start-planning/`. README start instructions. |
 | `.microfactory/config.yaml` (this repo) | `loop_interval` replaces the two old intervals. |
@@ -237,5 +249,5 @@ Not changed: `tasks` and the backend docs, the claim protocol, `revise-story`, `
   named the plan review (40 h) and the PR reviews as the bottleneck.
 - Teams that want a burst of planning lose the dedicated planner. `/loop … /microfactory:plan-next`
   still gives them one without a `start` argument.
-- Overrides naming the moved step titles stop matching. The `overrides` skill reports them, and the
+- Overrides naming the moved step titles stop matching. Each skill's **Project overrides** paragraph reports them, and the
   release notes must say so.

@@ -34,11 +34,11 @@ Open Claude Code in the project you want the factory to work on and run:
 /microfactory:init-factory
 ```
 
-It interviews you (backend, project, planning, branching and review policy, loop intervals), sets up the backend CLI (offering to install it if missing, with your approval), writes `.microfactory/config.yaml` (no secrets — safe to commit), and starts the work loop in the current session.
+It interviews you (backend, project, planning, branching and review policy, loop interval), sets up the backend CLI (offering to install it if missing, with your approval), writes `.microfactory/config.yaml` (no secrets — safe to commit), and starts the work loop in the current session.
 
 ## Running
 
-In an already-initialized project, `/microfactory:start` and `/microfactory:start-planning` start the implementation and planning loops at the intervals from your config — no interview.
+In an already-initialized project, `/microfactory:start` starts the loop at the interval from your config — no interview. Each iteration picks the most valuable next piece of work: it answers review feedback first, keeps one plan waiting for your review, then implements the next story, or plans ahead when there is nothing to implement.
 
 `/microfactory:install-agentize` installs the companion [agentize](https://github.com/jaksa76/agentize) plugin, whose skills assess how ready a project is for agentic coding.
 
@@ -46,17 +46,9 @@ The finder skills look over the project and report ranked improvement candidates
 
 `/microfactory:find-improvements` runs all four, merges and ranks what they found, shows you the list, and creates the ones you pick as tasks in your backend — so the factory has work to do. Nothing is created until you choose. They are read-only, so you decide which findings become backlog items.
 
-A typical setup uses two sessions in the same project:
+One session does everything — planning, implementing and revising. Start more sessions the same way to scale out; the claim protocol keeps them from taking the same work (except on the TODO.md backend, which is single-user). When the loop has nothing to do, its report says what it is waiting for: plans to approve, PRs to review, a WIP limit.
 
-```
-# session 1 — implementer
-/microfactory:start
-
-# session 2 — planner (only needed if you use planning)
-/microfactory:start-planning
-```
-
-Add more implementer sessions to scale out. You can also run a single iteration by invoking a skill directly, optionally for a specific issue:
+You can also run a single iteration by invoking a skill directly, optionally for a specific issue:
 
 ```
 /microfactory:implement-next MYPROJ-42
@@ -67,14 +59,16 @@ Add more implementer sessions to scale out. You can also run a single iteration 
 Issue state drives everything; the board is your monitor.
 
 1. An issue starts in **To Do** (or as an open unassigned GitHub issue / `[ ]` TODO item).
-2. If it needs planning (`needs-plan` label, or `plan_by_default: true` in config), a planner session claims it, reads the plans already in flight and the next few stories so its design fits them, writes `plans/<KEY>.md`, pushes it, and transitions the issue to **Awaiting Plan Review**.
-3. A human reviews the plan and transitions the issue to **Plan Approved** (or the status `statuses.plan_approved` names). To have the plan changed, comment on it and move the issue back to its initial status; the next planner revises the existing plan and puts it back up for review. With `auto_revise_plan: true` you don't need to move it: the comment is enough, whether on the issue, on the plan's commit or on a PR.
-4. An implementer session claims it and implements it, following the approved plan — or, where `auto_plan` is on, writing its own plan first and treating it as approved when the issue never went through planning. It runs the tests, pushes, and transitions the issue to **Done** — or opens a PR and transitions to **In Review** when feature branches are enabled.
-5. To send an implementation back, move it to the status implementers pick work up from: **Plan Approved** with `plan_by_default: true`, its initial status (**To Do**, or `[ ]` in a TODO file) otherwise — with `plan_by_default` off, an implementer never looks at Plan Approved. The next implementer fixes the existing branch, answers the review and returns the story to **In Review**. With `auto_revise_implementation: true` you don't need to move it: review comments are enough, whether on the PR, on a commit or on the issue.
+2. If it needs planning (`needs-plan` label, or `plan_by_default: true` in config), the factory claims it, reads the plans already in flight and the next few stories so its design fits them, writes `plans/<KEY>.md`, pushes it, and transitions the issue to **Awaiting Plan Review**.
+3. A human reviews the plan and transitions the issue to **Plan Approved** (or the status `statuses.plan_approved` names). To have the plan changed, comment on it and move the issue back to its initial status; the factory revises the existing plan and puts it back up for review. With `auto_revise_plan: true` you don't need to move it: the comment is enough, whether on the issue, on the plan's commit or on a PR.
+4. The factory claims it and implements it, following the approved plan — or, where `auto_plan` is on, writing its own plan first and treating it as approved when the issue never went through planning. It runs the tests, pushes, and transitions the issue to **Done** — or opens a PR and transitions to **In Review** when feature branches are enabled.
+5. To send an implementation back, move it to the status implementation starts from: **Plan Approved** with `plan_by_default: true`, its initial status (**To Do**, or `[ ]` in a TODO file) otherwise — with `plan_by_default` off, the factory never implements from Plan Approved. The factory fixes the existing branch, answers the review and returns the story to **In Review**. With `auto_revise_implementation: true` you don't need to move it: review comments are enough, whether on the PR, on a commit or on the issue.
 
 Every implemented diff is reviewed before it is committed. By default the review goes to **fresh agents**, in two passes: a review of the whole change, then one second review that starts by checking how the first review's findings were fixed. The reviewers see the issue, the plan, the diff and your project's conventions, but not the implementer's reasoning — an author reads its own diff as intended rather than as written. The review brief is fixed by the skill (or is your project's own code-review skill or checklists, when `CLAUDE.md` or an override names them), not written by the implementer. Findings the implementer does not fix — rejected, deferred or pre-existing — are listed in the PR description for you to rule on, and security findings, broken written rules and defects in the plan cannot be waived by the implementer alone. Set `deep_review: false` if you would rather not spend the extra agents; the implementer then reviews its own change once, with the same brief.
 
-Two optional WIP limits keep work from piling up in front of people: `max_planned_ahead` pauses the planner while that many plans wait for review or implementation, and `max_in_review` stops the implementer starting new stories while that many wait for review (it still reworks stories sent back). Without them, nothing stops planning from running ahead of review, or PRs from piling up.
+Two optional WIP limits keep work from piling up in front of people: `max_planned_ahead` stops the factory planning new stories while that many plans wait for review or implementation, and `max_in_review` stops it starting new stories while that many wait for review (it still reworks stories sent back). Without them, nothing stops planning from running ahead of review, or PRs from piling up.
+
+Planned stories that build on each other are implemented in order: a story waits until the stories it depends on are implemented, not merged, and is built on their branch while they are in review.
 
 Labels tune behavior per issue: `needs-plan` / `skip-plan` for planning, `needs-branch` / `skip-branch` for feature branches, `needs-review` / `skip-review` for the cold review (`skip-*` wins). `make-alternatives` has the implementer build two or three alternative implementations, each on its own branch and PR, for a reviewer to pick from. `needs-human` marks work an agent cannot do — a credential to provide, infrastructure to build: the implementer files such tasks itself when it meets one, no session ever claims them, and a story that cannot finish without one stays In Progress on its pushed `feature/<KEY>` branch until you have done the task and moved the story back.
 

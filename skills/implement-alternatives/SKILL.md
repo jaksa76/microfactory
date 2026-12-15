@@ -36,6 +36,7 @@ If one alternative cannot be completed (its tests cannot be made to pass, or its
 
 1. Comment on the issue with one line per alternative: its slug, its PR, and the trade-off a reviewer should weigh. End with what to do: merge the PR to keep and close the others.
 2. Transition the issue to `In Review`.
+3. Check out the default branch again, so the next iteration starts from it.
 
 Issue updates after the code is pushed are best effort, as in `implement-next` step 9.
 

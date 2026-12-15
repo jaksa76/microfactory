@@ -1,6 +1,6 @@
 ---
 name: revise-plan
-description: Revise a story's plan from its review feedback — a reviewer commented on the plan and a human moved the story back to its initial status, or, with auto_revise_plan on, plan-next found unaddressed feedback on a plan still Awaiting Plan Review. Gathers the unaddressed feedback, corrects the existing plans/<KEY>.md, pushes it, replies to the feedback and puts the story back up for plan review. Loaded by plan-next when the claimed story already has a plan; also takes an issue key to revise a specific plan.
+description: Revise a story's plan from its review feedback — a reviewer commented on the plan and a human moved the story back to its initial status, or, with auto_revise_plan on, work-next found unaddressed feedback on a plan still Awaiting Plan Review. Gathers the unaddressed feedback, corrects the existing plans/<KEY>.md, pushes it, replies to the feedback and puts the story back up for plan review. Loaded by plan-next when the claimed story already has a plan; also takes an issue key to revise a specific plan.
 ---
 
 # Revise a plan

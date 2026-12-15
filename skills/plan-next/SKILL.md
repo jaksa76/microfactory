@@ -1,6 +1,6 @@
 ---
 name: plan-next
-description: Run one planning iteration of the microfactory — claim the next planning-eligible issue from the configured backend, explore the codebase, write plans/<KEY>.md, push it, and put the issue up for plan review. Hands stories whose plan was sent back — or, with auto_revise_plan on, plans awaiting review with unaddressed feedback — to revise-plan. Intended as a /loop target (e.g. /loop 10m /microfactory:plan-next); also takes an optional issue key to plan a specific issue.
+description: Run one planning iteration of the microfactory — claim the next planning-eligible issue from the configured backend, explore the codebase, write plans/<KEY>.md, push it, and put the issue up for plan review. Hands stories whose plan was sent back — or, with auto_revise_plan on, plans awaiting review with unaddressed feedback — to revise-plan. Takes the issue key work-next chose; without one, lets work-next choose among planning work only, so it still runs as a /loop target of its own (e.g. /loop 10m /microfactory:plan-next); also takes an issue key to plan a specific issue.
 ---
 
 # Plan the next issue
@@ -15,7 +15,7 @@ Load the `tasks` skill for all task operations below; each is one of its subcomm
 
 ## 2. Prepare the working tree
 
-Plan in the checkout as it is. It is often shared with an implementer session or a person, so it may have uncommitted changes or be on another branch. Neither stops planning. Planning never stashes, resets or switches branches, and never commits anything but the plan.
+Plan in the checkout as it is. It may be shared with a person, or left on a feature branch by the last implementation, so it may have uncommitted changes or be on another branch. Neither stops planning. Planning never stashes, resets or switches branches, and never commits anything but the plan.
 
 - `git fetch origin`. When the checkout is on the default branch, also pull it (`git pull --no-rebase`). A pull that fails because of local changes is not fatal: warn and continue with what is there.
 - If the checkout is not on the default branch, or has uncommitted changes, warn: name the branch and the changed files. The code you explore then includes work that is not on the default branch, but the plan still describes a change to the default branch. Do not build on that work as if it were there. Where it matters, read the default branch's version of a file (`git show origin/<default>:<path>`), and say in the plan's **Risks / Edge Cases** which branch and uncommitted changes it was written next to.
@@ -25,16 +25,11 @@ Plan in the checkout as it is. It is often shared with an implementer session or
 
 ## 3. Claim an issue
 
-- **No argument**: with `auto_revise_plan: true`, first look for a plan to revise (*Plans to revise*, below). Otherwise, or when there is none, check the planning limit (below), then claim the next planning-eligible issue with the `tasks` skill's `claim planning`. If there is no eligible issue, say "No planning work available." and end the iteration — the loop cadence handles waiting.
-- **With an issue key argument**: `claim planning <key>` — view that issue, assign it to yourself, and transition it to `Planning` (best effort) instead of searching.
+- **No argument**: the `work-next` skill chooses the story — follow it restricted to the planning rows (a plan to revise first, then a new plan, within `max_planned_ahead`). It comes back here with a key.
+- **With an issue key from a person**: `claim planning <key>` — view that issue, assign it to yourself, verify the assignment, and transition it to `Planning` (best effort) instead of searching. A person's key is an explicit request: it skips `work-next`'s limit checks, and a claim lost to another worker ends the iteration.
+- **With an issue key chosen by `work-next`**: claim it the way `work-next` says (its *Hand over* step). A lost claim goes back to `work-next` for its next candidate.
 
-**Check the planning limit** when `max_planned_ahead` is set in config and no issue key was given. Count the plans waiting with the `tasks` skill's `count awaiting_plan_review plan_approved`: plans a human has not reviewed yet, and approved plans no implementer has picked up. Each of them goes staler with every commit to the default branch. When the count is at or above the limit, say "Planning paused: N plans waiting (max_planned_ahead: M)." and end the iteration, as when no work is available. A missing key means no limit. An issue key given as an argument is a person's explicit request and skips the check.
-
-The limit is soft: sessions planning concurrently can each count N−1 and claim, overshooting by up to the number of planner sessions. That is accepted; do not re-count after claiming.
-
-**Plans to revise.** With `auto_revise_plan: true`, a plan awaiting review that has drawn feedback does not wait for a human to send it back. List the candidates with the `tasks` skill's `find plan-review`. Taking them best first, check each one with the `review-feedback` skill for `plan <KEY>`, which reads the issue's comments, the plan's commits' comments and any PR that changes the plan. Claim the first story that has unaddressed feedback and whose review round is over (as `review-feedback` reports it) with `claim planning <key>`. If that claim fails because another worker won it, go on to the next candidate. A plan whose round is still open is skipped, and a later iteration takes it up with all of its feedback at once. Plans with no unaddressed feedback are left alone: the review is still pending, and approving is a human's call. A missing `auto_revise_plan` key means **false**, so a plan is revised only after a human sends it back.
-
-Revisions come before new plans: a plan in review is closer to done, and a reviewer who has just commented is waiting for the answer. They also come before the planning limit, which they cannot raise: a plan being revised is already counted as waiting.
+A story can arrive here with a plan already under review: sent back to its initial status by a reviewer, or — with `auto_revise_plan: true` — still `Awaiting Plan Review` with unaddressed feedback that `work-next` found. It goes to `revise-plan` (below).
 
 **Read the complete issue** the claim returned (the `tasks` skill's *The complete item*), not just its title and description. Acceptance criteria and the project's other content fields are requirements, as binding as the description. Look at the parent when the issue leans on it for context. Download the attachments that bear on the change — mockups, screenshots, specs — into a temporary directory outside the checkout and look at them. They never go into the repository, so the plan says what in them matters.
 
@@ -70,7 +65,7 @@ Fold the conclusions of this analysis into the plan below (in the Summary, Risks
 Write `plans/<KEY>.md` with these sections:
 
 - **Summary** — what the issue asks for
-- **Context** — current mechanisms relevant to the issue and relation to other plans
+- **Context** — current mechanisms relevant to the issue and relation to other plans. When this change builds on another story that is not merged yet — its plan in flight or its branch in review — end the section with a `**Depends on:** <KEY>, <KEY>` line naming those stories. `work-next` reads that line to implement them first
 - **Choices** — the chosen approach and any design/architecture alternatives considered with pros and cons. For an issue labelled `make-alternatives`, name the two or three approaches worth building and pre-select none: `implement-alternatives` builds each of them
 - **Files to Change** — concrete files, with functions to modify or add in each
 - **Risks / Edge Cases** — risks, edge cases, dependencies, and what clients already deployed do with the change (step 4)
@@ -78,7 +73,7 @@ Write `plans/<KEY>.md` with these sections:
 
 The plan must be executable by another agent with no context beyond the repo and the plan itself.
 
-**Check for overlaps.** Compare **Files to Change** with the files each plan in flight lists in its own **Files to Change**, and with the files each branch in review changes. For each overlap, read what the other change does in those files (its plan, or `git diff origin/<default>...<branch> -- <files>`) and make the plan build on it: describe those files as they will be once the other change lands, name that story in **Context**, and say in **Risks** which of the two has to land first and where they will conflict. An overlap does not stop planning, and the plan never takes over the other story's work.
+**Check for overlaps.** Compare **Files to Change** with the files each plan in flight lists in its own **Files to Change**, and with the files each branch in review changes. For each overlap, read what the other change does in those files (its plan, or `git diff origin/<default>...<branch> -- <files>`) and make the plan build on it: describe those files as they will be once the other change lands, name that story in **Context** and on its `**Depends on:**` line, and say in **Risks** which of the two has to land first and where they will conflict. An overlap does not stop planning, and the plan never takes over the other story's work.
 
 ## 6. Publish and request review
 

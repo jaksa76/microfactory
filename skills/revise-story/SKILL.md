@@ -1,6 +1,6 @@
 ---
 name: revise-story
-description: Revise a story whose implementation was sent back — a reviewer rejected or commented on its PR and a human moved the story back to Plan Approved, or, with auto_revise_implementation on, implement-next found unaddressed review feedback on a story still In Review. Finds the story's existing feature branches and PRs, gathers the unaddressed review feedback, fixes the existing implementation, pushes, replies to the feedback and returns the story to In Review. Loaded by implement-next when the claimed story already has a branch or PR; also takes an issue key to revise a specific story.
+description: Revise a story whose implementation was sent back — a reviewer rejected or commented on its PR and a human moved the story back to Plan Approved, or, with auto_revise_implementation on, work-next found unaddressed review feedback on a story still In Review. Finds the story's existing feature branches and PRs, gathers the unaddressed review feedback, fixes the existing implementation, pushes, replies to the feedback and returns the story to In Review. Loaded by implement-next when the claimed story already has a branch or PR; also takes an issue key to revise a specific story.
 ---
 
 # Revise a story
@@ -32,5 +32,6 @@ Follow `implement-next` steps 6–8 with the feedback as the specification for t
 1. Commit and push the existing branches: all the feedback in one commit and one push per branch, because each push re-runs the PR's CI. Bring the PR description's review sections (`review-code`, *Hand back*: *Open review findings*, the parity table, *Review findings not fixed*) up to date with this revision's review, and post its deferred review findings as `implement-next` step 9 describes.
 2. Reply to each piece of feedback where it was left — the PR thread, the commit, or the story — with how it was addressed, or why not. For a group fixed once, reply in every place of the group with the same commit, and name the other places it answers. `review-feedback` counts a reply only in the place the feedback is, so an answer given elsewhere leaves it looking unaddressed. Reopen a closed PR, or open a new one referencing it if it cannot be reopened.
 3. Transition the story to `In Review` — unless the review handed back a finding that blocks it: then push the branches all the same, leave the story In Progress, and comment the `**Blocked**` note `implement-next` step 9 describes. Once a person has done the `needs-human` tasks and sent the story back, this skill runs again on the same branches.
+4. Check out the default branch again, so the next iteration starts from it.
 
 Then do `implement-next` step 10.

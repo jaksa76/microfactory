@@ -1,6 +1,6 @@
 ---
 name: tasks
-description: Task-backend operations for the microfactory — setup, find, list, count, claim, view, create, update, comment, comments and transition — for whichever backend .microfactory/config.yaml names (jira via acli, github via gh, azure-devops via az, or a local TODO.md). Used by plan-next, implement-next, refine-story, breakdown-feature, find-improvements and init-factory. Not for general Jira, GitHub or Azure DevOps questions.
+description: Task-backend operations for the microfactory — setup, find, list, count, claim, view, create, update, comment, comments and transition — for whichever backend .microfactory/config.yaml names (jira via acli, github via gh, azure-devops via az, or a local TODO.md). Used by work-next, plan-next, implement-next, refine-story, breakdown-feature, find-improvements and init-factory. Not for general Jira, GitHub or Azure DevOps questions.
 ---
 
 # Task backend operations

@@ -5,7 +5,7 @@ description: Set up the microfactory for the current project. Interviews the use
 
 # Initialize the Microfactory
 
-Set up the current project so `plan-next` and `implement-next` can run continuously. All commands below are examples — adapt them to the user's OS and shell (Windows/macOS/Linux).
+Set up the current project so the factory's loop (`work-next`, which hands each piece of work to `plan-next` or `implement-next`) can run continuously. All commands below are examples — adapt them to the user's OS and shell (Windows/macOS/Linux).
 
 ## 1. Interview the user
 
@@ -14,18 +14,17 @@ Ask (with AskUserQuestion where options fit, free text otherwise):
 1. **Task backend**: `jira`, `github`, `azure-devops`, or `todo` (a local TODO.md file).
 2. **Project identifier**: Jira project key (e.g. `MYPROJ`), GitHub `owner/repo`, Azure DevOps project name, or the path to the TODO file.
 3. **Plan by default?** If yes, every issue needs an approved plan before implementation (issues labeled `skip-plan` are exempt). If no, only issues labeled `needs-plan` go through planning.
-4. **Auto-plan?** When an implementation-eligible issue has no plan, should the implementer write one for itself and treat it as approved? Default no — planning then happens only in the planner loop, and the implementer works from the issue and its refinement thread. Independent of question 3: `needs-plan` issues still wait for an approved plan either way.
+4. **Auto-plan?** When an implementation-eligible issue has no plan, should the implementer write one for itself and treat it as approved? Default no — the implementer then works from the issue and its refinement thread, and only issues that went through planning have a plan. Independent of question 3: `needs-plan` issues still wait for an approved plan either way.
 5. **Feature branches?** If yes, implementation happens on `feature/<KEY>` branches with a pull request (issues labeled `skip-branch` are exempt). If no, work lands on the default branch (issues labeled `needs-branch` still get a branch).
 6. **Deep review?** If yes (the default), each implementation iteration hands its diff to fresh agents for a cold review before committing — a review of the whole change, then a second one that starts with the fixes — because an author reads its own diff as intended rather than as written. If no, the implementer reviews its own diff once instead, with no second review; issues labeled `needs-review` still get the cold review, and `skip-review` exempts an issue either way.
-7. **Auto-revise plans?** Only when planning is used (plan by default, or `needs-plan` issues expected). If yes, the planner picks up a plan awaiting review as soon as it has feedback it has not answered — a comment on the issue, on the plan's commit, or on a PR that changes it — revises the plan and puts it back up for review. If no (the default), a plan is revised only after a human moves the issue back to its initial status.
-8. **Auto-revise implementations?** If yes, the implementer picks up a story in In Review as soon as it has review feedback it has not answered — on its PR, on a commit, or on the issue — fixes the branch and hands the story back to review. If no (the default), a story is revised only after a human moves it back to Plan Approved. This only matters for work that goes through PRs: with feature branches off, ask it only if the user expects `needs-branch` issues.
+7. **Auto-revise plans?** Only when planning is used (plan by default, or `needs-plan` issues expected). If yes, the factory picks up a plan awaiting review as soon as it has feedback it has not answered — a comment on the issue, on the plan's commit, or on a PR that changes it — revises the plan and puts it back up for review. If no (the default), a plan is revised only after a human moves the issue back to its initial status.
+8. **Auto-revise implementations?** If yes, the factory picks up a story in In Review as soon as it has review feedback it has not answered — on its PR, on a commit, or on the issue — fixes the branch and hands the story back to review. If no (the default), a story is revised only after a human moves it back to Plan Approved. This only matters for work that goes through PRs: with feature branches off, ask it only if the user expects `needs-branch` issues.
 9. **Current sprint only?** Only for `jira` and `azure-devops`; `github` and `todo` have no sprints, so skip it for them. If yes, planning and implementation take only items in the current sprint, and the rest of the backlog waits until someone adds it to a sprint. Refinement still covers the whole backlog. Default no. Which team's sprint, and on Azure DevOps which team's area paths the factory works in, is asked by `setup` in step 2.
 10. **Order by**: only for `jira` and `azure-devops`. `rank` (the default) is the backlog's drag-and-drop order. `priority` uses the priority field, highest first, with rank breaking ties.
-11. **WIP limits**: how much work may wait on people before the loops stop taking more. Both default to no limit (leave the key out).
-   - `max_planned_ahead` — only when planning is used (question 3, or `needs-plan` issues expected): the planner stops claiming while this many plans await review or implementation. Waiting plans go stale as the default branch moves.
-   - `max_in_review` — only with feature branches (question 5): the implementer starts no new story while this many await review, and works only on stories sent back (question 8 lets it also revise stories with review feedback). PRs that wait conflict with each other and re-run CI each time one merges.
-12. **Loop intervals**: how often to look for work. Defaults: implementation every 20 minutes, planning every 10 minutes.
-13. **This session's role**: planner or implementer (the other role runs in a second session).
+11. **WIP limits**: how much work may wait on people before the factory stops taking more. Both default to no limit (leave the key out).
+   - `max_planned_ahead` — only when planning is used (question 3, or `needs-plan` issues expected): the factory plans no new story while this many plans await review or implementation. Waiting plans go stale as the default branch moves.
+   - `max_in_review` — only with feature branches (question 5): the factory starts implementing no new story while this many await review, and still reworks stories sent back (question 8 lets it also revise stories with review feedback). PRs that wait conflict with each other and re-run CI each time one merges.
+12. **Loop interval**: how often the loop looks for work when it is idle. Default 10 minutes. An iteration still running when the next tick comes is not interrupted, so the interval does not limit how long a story takes.
 
 ## 2. Set up the backend
 
@@ -71,8 +70,7 @@ auto_revise_implementation: false
 # plan_lookahead: 5        # optional: next stories plan-next reads as context; absent = 5, 0 = off
 # max_planned_ahead: 5     # optional WIP limits; absent = no limit
 # max_in_review: 3
-implement_interval: 20m
-plan_interval: 10m
+loop_interval: 10m
 # jira and azure-devops only:
 current_sprint_only: false
 order_by: rank             # rank | priority
@@ -98,18 +96,6 @@ Include only the keys relevant to the chosen backend. If a config file already e
 
 ## 6. Start the loop
 
-For the role the user chose for this session, invoke the loop skill:
-
-- implementer: `/microfactory:start`
-- planner: `/microfactory:start-planning`
-
-Then tell the user how to run the other role in a second Claude Code session in the same project, e.g.:
-
-```
-claude
-/microfactory:start-planning
-```
-
-If planning is not used (no plan-by-default and no `needs-plan` issues expected), a single implementer session is enough — say so instead of prescribing two sessions.
+Invoke `/microfactory:start`. One session plans, implements and revises, picking the most valuable piece of work each iteration, so there is no second session to set up. Tell the user that more sessions, started the same way in the same project or elsewhere, add capacity, and that the claim protocol keeps them from taking the same work — except on the `todo` backend, which is single-user: there, run one session.
 
 Finally, mention that the project can add its own instructions for any skill under `.microfactory/overrides/` (`general.md` to start; see the README's *Customizing* section), and that `/microfactory:customize` adds, explains and removes them for the user. Do not create those files.

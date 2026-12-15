@@ -16,8 +16,7 @@ See `docs/ARCHITECTURE.md` for the full design.
 .claude-plugin/plugin.json   plugin manifest
 skills/
   init-factory/    interview → .microfactory/config.yaml, backend setup (approved installs), start /loop
-  start/           start the implementation /loop at the configured interval
-  start-planning/  start the planning /loop at the configured interval
+  start/           start the factory's /loop (work-next) at the configured interval
   install-agentize/ install the agentize plugin (agent-readiness skills)
   find-design-improvements/  read-only analysis: candidate refactorings and architecture fixes
   find-testing-improvements/ read-only analysis: coverage gaps, pyramid shape, flaky/slow tests
@@ -28,8 +27,9 @@ skills/
   breakdown-feature/ turn a spec or requirements doc into sequenced, sized stories
   tasks/           task-backend subcommands; backends/ holds one doc per backend (jira, github, azure-devops, todo)
   customize/       add, change, list, explain, extract and remove the project's .microfactory/overrides/ files (interactive)
-  plan-next/       one planning iteration (/loop target)
-  implement-next/  one implementation iteration (/loop target)
+  work-next/       one loop iteration: pick the next piece of work and hand it over (/loop target)
+  plan-next/       plan a story, or hand a sent-back plan to revise-plan
+  implement-next/  implement a story, or hand a sent-back one to revise-story
   implement-alternatives/ build 2–3 alternative implementations of a story, one feature branch and PR each
   revise-story/    rework a story sent back from review: fix its existing branches/PRs
   revise-plan/     rework a plan from its review feedback: correct the existing plans/<KEY>.md
@@ -47,7 +47,7 @@ docs/LESSONS.md    judgements awaiting a human decision (see implement-next step
 - No secrets anywhere: backend credentials live in `acli`/`gh`/`az` native auth; `.microfactory/config.yaml` holds settings only.
 - The task backend is the single source of truth for **work**: assignment, status and all cross-session coordination go through issue state (assignee, status/labels/checkboxes), never through local files. It is a progress indicator, not a filing cabinet — durable **knowledge** goes the other way, into `CLAUDE.md`, a skill, or `docs/LESSONS*.md`, committed with the change that taught it.
 - The claim protocol (assign → wait → verify → retry) is what makes concurrent sessions safe. Any change to the `tasks` skill or a backend doc must preserve it.
-- Workflow skills (`plan-next`, `implement-next`) stay backend-agnostic: they delegate all task operations to the `tasks` skill's subcommands.
+- Workflow skills (`work-next`, `plan-next`, `implement-next`) stay backend-agnostic: they delegate all task operations to the `tasks` skill's subcommands.
 - Project overrides (`.microfactory/overrides/`) are a mechanism each skill carries, not a skill: a skill that reads them has a **Project overrides** paragraph naming the files, the skills whose overrides it applies to borrowed steps, and what no override can change in it. `customize` finds the skills that read overrides by that paragraph, so a new skill that reads them needs one in the same shape.
 - Keep frontmatter `description` fields precise — they are how the model decides to load a skill.
 - Before changing a skill or adding a config setting, read `docs/LESSONS.md` — it holds judgements earlier iterations reached but had no mandate to act on, and may already record why the change you are about to make is contentious.

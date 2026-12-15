@@ -1,6 +1,6 @@
 ---
 name: implement-next
-description: Run one implementation iteration of the microfactory — claim the next implementation-eligible issue from the configured backend, follow its approved plan (or, with auto_plan on, write one first and treat it as approved), implement it, run the tests, verify the behaviour (UI, e2e), review the code, push (directly or via a feature branch + PR), and update the issue. Hands stories labelled make-alternatives to implement-alternatives, and stories sent back from review — or, with auto_revise_implementation on, stories in review with unaddressed review feedback — to revise-story. Intended as a /loop target (e.g. /loop 20m /microfactory:implement-next); also takes an optional issue key to implement a specific issue.
+description: Run one implementation iteration of the microfactory — claim the issue it is given, follow its approved plan (or, with auto_plan on, write one first and treat it as approved), implement it, run the tests, verify the behaviour (UI, e2e), review the code, push (directly or via a feature branch + PR), and update the issue. Hands stories labelled make-alternatives to implement-alternatives, and stories sent back from review — or, with auto_revise_implementation on, stories in review with unaddressed review feedback — to revise-story. Works the issue key it is given, by work-next or a person; without one, lets work-next choose among implementation work only, so it still runs as a /loop target of its own (e.g. /loop 20m /microfactory:implement-next).
 ---
 
 # Implement the next issue
@@ -23,16 +23,11 @@ Then, after the pull, so that a change to the override files that was just merge
 
 ## 3. Claim an issue
 
-- **No argument**: with `auto_revise_implementation: true`, first look for an implementation to revise (*Implementations to revise*, below). Otherwise, or when there is none, check the review limit (below), then claim the next implementation-eligible issue with the `tasks` skill's `claim implementation`. If there is no eligible issue, say "No implementation work available." and end the iteration — the loop cadence handles waiting.
-- **With an issue key argument**: `claim implementation <key>` — view that issue, assign it to yourself, and transition it to `In Progress` (best effort) instead of searching.
+- **No argument**: the `work-next` skill chooses the story — follow it restricted to the implementation rows (a story to revise first, then a new story, within `max_in_review` and the stories' dependencies). It comes back here with a key.
+- **With an issue key from a person**: `claim implementation <key>` — view that issue, assign it to yourself, verify the assignment, and transition it to `In Progress` (best effort) instead of searching. A person's key is an explicit request: it skips `work-next`'s limit checks, and a claim lost to another worker ends the iteration.
+- **With an issue key chosen by `work-next`**: claim it the way `work-next` says (its *Hand over* step). A lost claim goes back to `work-next` for its next candidate.
 
-**Check the review limit** when `max_in_review` is set in config and no issue key was given. Count the stories waiting for review with the `tasks` skill's `count in_review`. At or above the limit, start no new story: only a story sent back from review may be claimed, because reworking it is what lets a review finish. Take the eligible issues from `tasks find implementation`, keep those that already have a feature branch (`git ls-remote --heads origin "feature/<KEY>*"` — step 4 hands such a story to `revise-story`), and claim one with `claim implementation among <keys>`. If none is left, say "Implementation paused: N stories awaiting review (max_in_review: M)." and end the iteration, as when no work is available. A missing key means no limit. An issue key given as an argument is a person's explicit request and skips the check.
-
-The count is of `In Review` items, whatever the branching mode: direct mode opens no PRs, so it only counts the stories that got a branch through `needs-branch`. The limit is soft: concurrent sessions can each count N−1 and claim, overshooting by up to the number of implementer sessions. That is accepted; do not re-count after claiming. The limit only gates claiming here — anything else that works on In Review items (keeping PRs mergeable, answering review comments) does not read it.
-
-**Implementations to revise.** With `auto_revise_implementation: true`, a story in `In Review` that has review feedback does not wait for a human to move it back to `Plan Approved`. List the candidates with the `tasks` skill's `find implementation-review`. Taking them best first, check each one with the `review-feedback` skill for `implementation <KEY>`, which reads its PRs, its commits' comments and its issue comments. Claim the first story that has unaddressed feedback and whose review round is over (as `review-feedback` reports it) with `claim implementation <key>`. If that claim fails because another worker won it, go on to the next candidate. A story whose round is still open is skipped, and a later iteration takes it up with all of its feedback at once. Stories with no unaddressed feedback are left alone: the review is still pending or already approved, and merging is a human's call. A missing `auto_revise_implementation` key means **false**, so a story is revised only after a human sends it back.
-
-Revisions come before new work: a story in review is closer to done, and a reviewer who has just commented is waiting for the answer. They also come before the review limit, which they cannot raise: a story being revised is already counted as waiting for review.
+A story can arrive here already in review: sent back by a reviewer to the status implementation starts from, or — with `auto_revise_implementation: true` — still `In Review` with unaddressed feedback that `work-next` found. Step 4 hands it to `revise-story`.
 
 **Read the complete issue** the claim returned, as `plan-next` step 3 describes: acceptance criteria and other content fields are requirements, and the attachments that bear on the change are downloaded outside the checkout and looked at. A plan does not replace this — it may have been written before a field or an attachment changed.
 
@@ -46,7 +41,7 @@ Otherwise, if the story already has a feature branch or PR, it was sent back fro
 
 If the issue has a `make-alternatives` label, load the `implement-alternatives` skill and follow it instead of the steps below. It builds each alternative on its own feature branch, whatever the settings below say.
 
-Otherwise, use a feature branch when `feature_branches: true` in config **or** the issue has a `needs-branch` label; a `skip-branch` label overrides both and forces direct-to-default. When branching, create `feature/<KEY>` from the latest default branch.
+Otherwise, use a feature branch when `feature_branches: true` in config **or** the issue has a `needs-branch` label; a `skip-branch` label overrides both and forces direct-to-default. When branching, create `feature/<KEY>` from the latest default branch — or, when the plan's `**Depends on:**` line names a story that is in review on a feature branch, from the latest of that branch, so the story is built on the work it needs. Its PR still targets the default branch; say in its body which story's unmerged changes it contains and that it merges after that one.
 
 ## 5. Settle the plan
 
@@ -56,7 +51,7 @@ Three cases, in this order:
 2. **No plan and `auto_plan: true`** — write one now: load the `plan-next` skill and follow its analysis and plan-writing steps (its steps 4 and 5) to produce `plans/<KEY>.md`. Treat that plan as **approved** and carry straight on to the implementation — do not stop for review and do not transition the issue to `Awaiting Plan Review`.
 3. **No plan and `auto_plan` off** — implement without a plan file. The complete issue and its resolved refinement thread are the specification. Still do `plan-next`'s **analysis** (its step 4) and carry the conclusions into the implementation: what is dropped here is the document and its self-approval, never the thinking.
 
-A missing `auto_plan` key means **false** — planning happens in the planner loop unless a project asks for it here. Note that this is the opposite of `deep_review`, where an absent key means true; the two booleans sit next to each other in config and do not default the same way.
+A missing `auto_plan` key means **false** — planning happens through `plan-next`, with a human approving the plan, unless a project asks for it here. Note that this is the opposite of `deep_review`, where an absent key means true; the two booleans sit next to each other in config and do not default the same way.
 
 If the plan is stale — for example, relevant files have been changed and don't match the plan — update the plan before continuing with the implementation.
 
@@ -98,6 +93,7 @@ Load the `review-code` skill and follow it, with the complete issue and its sett
 1. Push the feature branch.
 2. Open a PR against the default branch: title `[<KEY>] <summary>`, with the description above. On Azure Repos from Windows, send the body as the Azure DevOps backend's *Multi-line text on Windows* says.
 3. Comment the PR URL on the issue and transition it to `In Review`.
+4. Check out the default branch again, so the next iteration starts from it.
 
 **Direct mode:**
 1. When the story was resumed on `feature/<KEY>` (step 4), merge that branch into the default branch and delete it, locally and on the remote. Push the default branch.
@@ -105,7 +101,7 @@ Load the `review-code` skill and follow it, with the complete issue and its sett
 
 Issue updates after the code is pushed are best effort: if the PR comment or the transition fails, warn and finish — the pushed code is the important artifact.
 
-**Blocked.** If you cannot complete the implementation — `review-code` handed back a finding that blocks it, or the tests cannot be made to pass — do **not** transition the issue to Done, and push nothing to the default branch. Keep the work: commit it on `feature/<KEY>` (in direct mode, create the branch where you are) and push that branch, but open no PR, since nothing is finished for a person to review. Comment on the issue once, opening with the marker line `**Blocked**`: what blocks it, and the `needs-human` tasks that must be done first. Leave it In Progress and assigned, so no session claims it. Once the blockers are done, a person moves the story back to the status it is implemented from, unassigned, and the session that claims it resumes from the branch (step 4). That comment is about this issue's state, which is the backlog's business; step 10 still applies separately to anything durable you learned on the way.
+**Blocked.** If you cannot complete the implementation — `review-code` handed back a finding that blocks it, or the tests cannot be made to pass — do **not** transition the issue to Done, and push nothing to the default branch. Keep the work: commit it on `feature/<KEY>` (in direct mode, create the branch where you are) and push that branch, but open no PR, since nothing is finished for a person to review. Comment on the issue once, opening with the marker line `**Blocked**`: what blocks it, and the `needs-human` tasks that must be done first. Leave it In Progress and assigned, so no session claims it, and check out the default branch again, so the next iteration starts from it. Once the blockers are done, a person moves the story back to the status it is implemented from, unassigned, and the session that claims it resumes from the branch (step 4). That comment is about this issue's state, which is the backlog's business; step 10 still applies separately to anything durable you learned on the way.
 
 ## 10. Record what you learned
 
