@@ -24,7 +24,7 @@ List **open, unassigned** issues, oldest first (sort by issue number ascending).
 | plan-review | either | labeled `awaiting-plan-review` |
 | implementation-review | either | labeled `in-review` |
 
-Unassigned issues can still be mid-workflow, so planning and implementation also exclude issues with a status label (`in-progress`, `in-planning`, `awaiting-plan-review`, `in-review`), and planning also excludes `plan-approved`.
+Unassigned issues can still be mid-workflow, so planning and implementation also exclude issues with a status label (`in-progress`, `in-planning`, `awaiting-plan-review`, `in-review`), and planning also excludes `plan-approved`. Both also exclude issues labeled `needs-human`.
 
 Example (implementation, plan_by_default true):
 
@@ -32,7 +32,7 @@ Example (implementation, plan_by_default true):
 gh issue list --repo owner/repo --state open --json number,title,labels,assignees \
   --jq '[.[] | select((.assignees | length) == 0)
              | select([.labels[].name] | (index("plan-approved") != null or index("skip-plan") != null))
-             | select([.labels[].name] | any(. == "in-progress" or . == "in-planning" or . == "awaiting-plan-review" or . == "in-review") | not)]
+             | select([.labels[].name] | any(. == "in-progress" or . == "in-planning" or . == "awaiting-plan-review" or . == "in-review" or . == "needs-human") | not)]
        | sort_by(.number)'
 ```
 

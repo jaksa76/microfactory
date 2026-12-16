@@ -17,7 +17,9 @@ Load the `tasks` skill for all task operations below; each is one of its subcomm
 
 Pull the latest default branch.
 
-Then load the `overrides` skill for `implement-next` — and for `plan-next`, whose analysis, plan-writing and thread-reading steps this skill borrows — and follow what it returns. It comes after the pull so that a change to the override files that was just merged applies to this iteration.
+Then, after the pull, so that a change to the override files that was just merged applies to this iteration, read the project's overrides.
+
+**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/implement-next.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## implement-next` section (the heading matched ignoring case and backticks), and `implement-next.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, when it would stop the run to wait for a person (this skill runs unattended; asking in an issue comment does not stop it), or when it would weaken what no override changes here: the claim protocol (the `tasks` skill), that the change is reviewed and nothing is committed or pushed before the review's findings are all in (`review-code`), keeping the state of work only in the task backend, and never writing a secret anywhere. This skill borrows `plan-next`'s analysis, plan-writing and thread-reading steps: read `plan-next`'s overrides the same way (`plan-next.md` and `general.md`'s `## plan-next` section) and apply them to those steps; where they conflict with `implement-next`'s, `implement-next`'s win.
 
 ## 3. Claim an issue
 
@@ -38,7 +40,9 @@ Revisions come before new work: a story in review is closer to done, and a revie
 
 ## 4. Decide on a feature branch
 
-If the story already has a feature branch or PR, it was sent back from review: load the `revise-story` skill and follow it instead of the steps below.
+If the story has a `feature/<KEY>` branch but no PR, and a `**Blocked**` note in its thread (step 9), it was blocked and a person has sent it back to be resumed: check out the branch, merge the latest default branch into it, and carry on from step 5 with the work already there. The `needs-human` tasks the note names are done. Its mode does not change: in direct mode, step 9 merges the branch into the default branch.
+
+Otherwise, if the story already has a feature branch or PR, it was sent back from review: load the `revise-story` skill and follow it instead of the steps below.
 
 If the issue has a `make-alternatives` label, load the `implement-alternatives` skill and follow it instead of the steps below. It builds each alternative on its own feature branch, whatever the settings below say.
 
@@ -60,8 +64,10 @@ This setting never lets an issue skip planning that was meant to have one: a `ne
 
 ## 6. Implement
 
+- **Read the project's rules from the checkout first.** Read every `CLAUDE.md`/`AGENTS.md` from the repository root down to each folder the change touches, and the guides they point to, from the checkout as it is now (after step 2's pull) — not a copy already in your context. A long-running loop session loads instruction files once, possibly from a checkout that was stale at the time, and a rule added since is missing from that copy.
 - Follow the plan. If implementing reveals the plan is wrong, correct the plan file too so it matches what was built. Where step 5 settled on no plan file, the issue and its thread play that role and there is nothing to correct — step 10 decides whether the divergence is worth recording anywhere.
 - Implement the change following existing style and conventions, and add or update tests.
+- **Keep a parity table when the same behaviour lives in more than one place** — two platforms, two services, two copies of the same logic. One row per rule, stated in a sentence ("a refused save leaves no failure notice"), with the file and function that implements it on each side and any deliberate difference with its reason. Start from the rules the plan lists, and add a row for every rule you find while building. The table goes in the plan's **Parity** section (add the section if the plan has none; without a plan file it lives only in the PR description) and in the PR description (step 9). Build one side first, then write the second from the first side's code and the table — never both sides in parallel from the plan's prose, and never by two agents that cannot see each other's code: copies written from the same prose drift, and the code and its tests share whichever wrong assumption each author made.
 - Run the project's tests; the work is not done until they pass.
 
 Do not commit yet — the two steps below are part of the same change, and one iteration produces one commit.
@@ -73,50 +79,33 @@ Confirm what you built actually works, beyond the unit tests.
 - **UI** — skip when the change has no UI surface. Otherwise run the affected part of the application, take screenshots of the functionality this issue implemented, and fix defects in **that** functionality: missing empty, loading or error states, broken layout, obvious accessibility problems.
 - **E2E** — if the project has an e2e suite that can run in this environment, run the tests covering the affected area. Failures block the iteration exactly like unit-test failures.
 
-Anything wider stays out: improvements to screens this issue did not touch, or e2e failures that predate it, get filed as a task with the `tasks` skill's `create` rather than fixed here.
+Anything wider — improvements to screens this issue did not touch, e2e failures that predate it — is a pre-existing problem, handled as `review-code`'s *Fix the findings* says: filed as a task in feature-branch mode, fixed in place in direct mode.
 
 ## 8. Review the code
 
-The whole diff this iteration produced — the implementation and the fixes from step 7 together — gets reviewed before it is committed, so nothing reaches the commit unreviewed.
-
-**Who reviews depends on configuration.** A *cold review* — handing the diff to a fresh agent — is the default; `deep_review: false` in config turns it off for the project. Labels override the config per issue: `needs-review` forces the cold review on, `skip-review` forces it off, and `skip-review` wins if an issue somehow carries both. A missing `deep_review` key means **true** — the cold review is what an unconfigured factory does.
-
-This setting chooses *who* reviews, never *whether*. When the cold review is off, review the diff yourself against the same list of concerns below, and say in your report that the cold review was skipped and which setting or label skipped it — so a later reader can tell a deliberate skip from a missed step.
-
-**When it is on, hand the review to a fresh agent, not to yourself.** You know why every line is there, so you read the diff as you intended it rather than as it is written; an agent seeing it cold does not. Give it only what a reviewer would legitimately have:
-
-- the complete issue (acceptance criteria and the attachments you downloaded included) and the answers settled in its refinement thread,
-- `plans/<KEY>.md`,
-- the diff of this iteration,
-- the project's style guide, `CLAUDE.md`/`AGENTS.md`, or whatever conventions the repo documents.
-
-Do **not** give it your reasoning for the choices you made — that is the part being tested. Ask it for findings only: correctness, security problems in the code this iteration added, drift from the project's conventions, and simplicity, decoupling and clarity where the project states no rule. If the environment cannot run a separate agent, review the diff yourself against the same list and say so — that is a capability the environment lacks, not a configuration choice, and the two are worth telling apart in the report.
-
-**Wait for the findings.** The review is worth having only if it lands before the commit does, so nothing in step 9 begins while a review is outstanding — a reviewer still reading while the push goes out has produced a post-mortem, not a review. Where delegated agents run detached unless told otherwise, ask for the form that hands you the findings before you continue. If you use more than one reviewer, launch them together and await all of them; the rule is that findings precede the commit, not that reviewers run one at a time.
-
-The requirement outlives this step: what has to be true before the commit is that no finding is still outstanding. Step 9.1 re-runs the tests when the review changed something, so a finding arriving after that run invalidates it — act on the finding and run the tests again before committing.
-
-Then decide what to act on. The reviewer is working without your context and will sometimes be wrong — a finding that misreads the code is not a defect, and neither is a suggestion that contradicts the plan or the refinement thread. Fix the real ones, and say in your report which findings you rejected and why. Update any documentation the change invalidates.
-
-Pre-existing problems elsewhere are out of scope: file them as a task with `tasks create`, not fixed here.
+Load the `review-code` skill and follow it, with the complete issue and its settled thread answers, `plans/<KEY>.md` (or that there is none), the full diff of this iteration — the implementation and the fixes from step 7 together — the parity table, when the change has one, and the branching mode step 4 settled. It reviews the whole change and fixes what the review finds, so nothing reaches the commit unreviewed, and hands back the review sections for step 9. Nothing in step 9 begins until it has handed back.
 
 ## 9. Commit, push, and update the issue
 
 1. If steps 7–8 changed anything, re-run the project's tests — and the e2e tests from step 7 when the review touched code they cover. They must pass.
-2. Commit the implementation and the review fixes together, with a brief, descriptive message — including the plan file when this iteration wrote it.
+2. Commit the implementation and the review fixes together, with a brief, descriptive message — including the plan file when this iteration wrote it. In direct mode there is no PR, so the message's body carries what the PR description below would.
+
+**Deferred review findings** that `review-code` handed back are posted once the change exists — never earlier, and never for a blocked story, whose review runs again when it resumes. Each is a comment on the story it was deferred to, with the `tasks` skill's `comment`, opening with the marker line `**Deferred review finding**`, naming this story and its PR (in direct mode, the commit), the rule, where it is broken and the scenario. Post it after the push below — in feature-branch mode, once the PR is open, so the note can name it. On the todo backend, where a comment is an edit to the TODO file, make that edit before committing so it goes into this commit, naming the branch since the commit does not exist yet: the note then reaches the default branch exactly when the change does, and never if the PR is closed.
+
+**What the review left goes to the human reviewer.** The PR description carries, besides the reference to the issue, the review sections `review-code` handed back (its *Hand back*): *Open review findings*, the parity table and *Review findings not fixed* — and, in direct mode, the pre-existing problems the review fixed in place.
 
 **Feature-branch mode:**
 1. Push the feature branch.
-2. Open a PR against the default branch: title `[<KEY>] <summary>`, body referencing the issue. On Azure Repos from Windows, send the body as the Azure DevOps backend's *Multi-line text on Windows* says.
+2. Open a PR against the default branch: title `[<KEY>] <summary>`, with the description above. On Azure Repos from Windows, send the body as the Azure DevOps backend's *Multi-line text on Windows* says.
 3. Comment the PR URL on the issue and transition it to `In Review`.
 
 **Direct mode:**
-1. Push the default branch.
-2. Transition the issue to `Done`. The commit is the record; nothing is commented on the issue.
+1. When the story was resumed on `feature/<KEY>` (step 4), merge that branch into the default branch and delete it, locally and on the remote. Push the default branch.
+2. Transition the issue to `Done`. The commit is the record; nothing is commented on the issue. In direct mode the review leaves nothing open for a person (`review-code`, *Fix the findings*).
 
 Issue updates after the code is pushed are best effort: if the PR comment or the transition fails, warn and finish — the pushed code is the important artifact.
 
-If you cannot complete the implementation (e.g. tests cannot be made to pass), do **not** transition the issue to Done: push nothing broken, comment on the issue describing what blocked you, and leave it In Progress for a human. That comment is about this issue's state, which is the backlog's business; step 10 still applies separately to anything durable you learned on the way.
+**Blocked.** If you cannot complete the implementation — `review-code` handed back a finding that blocks it, or the tests cannot be made to pass — do **not** transition the issue to Done, and push nothing to the default branch. Keep the work: commit it on `feature/<KEY>` (in direct mode, create the branch where you are) and push that branch, but open no PR, since nothing is finished for a person to review. Comment on the issue once, opening with the marker line `**Blocked**`: what blocks it, and the `needs-human` tasks that must be done first. Leave it In Progress and assigned, so no session claims it. Once the blockers are done, a person moves the story back to the status it is implemented from, unassigned, and the session that claims it resumes from the branch (step 4). That comment is about this issue's state, which is the backlog's business; step 10 still applies separately to anything durable you learned on the way.
 
 ## 10. Record what you learned
 

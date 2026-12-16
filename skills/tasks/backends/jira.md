@@ -30,7 +30,7 @@ Below, `<initial>`, `<awaiting_plan_review>`, `<plan_approved>` and `<in_review>
 
 ## Finding eligible issues
 
-Search with `acli jira workitem search --jql "<JQL>" --json --paginate`. Build the JQL by mode and the `plan_by_default` setting, and always require `assignee is EMPTY` and `issuetype IN (<story_type>)`:
+Search with `acli jira workitem search --jql "<JQL>" --json --paginate`. Build the JQL by mode and the `plan_by_default` setting, and always require `assignee is EMPTY` and `issuetype IN (<story_type>)` — for planning and implementation also `(labels NOT IN ("needs-human") OR labels is EMPTY)`:
 
 | Mode | plan_by_default | JQL conditions |
 |---|---|---|
@@ -50,7 +50,7 @@ When a `find` returns no items, say which issue types and statuses the query use
 Example (implementation, plan_by_default false, default statuses, current_sprint_only true, order_by priority):
 
 ```
-acli jira workitem search --jql "project = \"MYPROJ\" AND assignee is EMPTY AND issuetype IN (\"Story\") AND status IN (\"To Do\") AND (labels NOT IN (\"needs-plan\") OR labels is EMPTY) AND sprint in openSprints() ORDER BY priority DESC, rank ASC" --json --paginate
+acli jira workitem search --jql "project = \"MYPROJ\" AND assignee is EMPTY AND issuetype IN (\"Story\") AND status IN (\"To Do\") AND (labels NOT IN (\"needs-plan\") OR labels is EMPTY) AND (labels NOT IN (\"needs-human\") OR labels is EMPTY) AND sprint in openSprints() ORDER BY priority DESC, rank ASC" --json --paginate
 ```
 
 ## Claiming an issue

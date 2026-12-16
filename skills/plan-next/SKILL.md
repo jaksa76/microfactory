@@ -19,7 +19,9 @@ Plan in the checkout as it is. It is often shared with an implementer session or
 
 - `git fetch origin`. When the checkout is on the default branch, also pull it (`git pull --no-rebase`). A pull that fails because of local changes is not fatal: warn and continue with what is there.
 - If the checkout is not on the default branch, or has uncommitted changes, warn: name the branch and the changed files. The code you explore then includes work that is not on the default branch, but the plan still describes a change to the default branch. Do not build on that work as if it were there. Where it matters, read the default branch's version of a file (`git show origin/<default>:<path>`), and say in the plan's **Risks / Edge Cases** which branch and uncommitted changes it was written next to.
-- Then load the `overrides` skill for `plan-next` and follow what it returns — after the pull, so a change to the override files that was just merged applies to this iteration.
+- Then, after the pull, so that a change to the override files that was just merged applies to this iteration, read the project's overrides.
+
+**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/plan-next.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## plan-next` section (the heading matched ignoring case and backticks), and `plan-next.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, when it would stop the run to wait for a person (this skill runs unattended; asking in an issue comment does not stop it), or when it would weaken what no override changes here: the claim protocol (the `tasks` skill), that planning implements nothing and commits nothing but the plan, keeping the state of work only in the task backend, and never writing a secret anywhere.
 
 ## 3. Claim an issue
 
@@ -57,9 +59,11 @@ Before writing the plan, explore the codebase to understand what the issue touch
 - **Database changes** — look at the existing schema and the rationale behind it before proposing modifications, so the change stays consistent with current design.
 - **Software design changes** — when the change requires altering the application's design, evaluate the pros and cons of the candidate approaches and pick one deliberately.
 - **Architectural changes** — when the change involves significant alterations to the system's architecture (e.g. introducing 3rd party libraries, new microservices or 3rd party services) carefully research the alternatives with pros and cons of each approach before deciding on the best path forward. One should be pre-selected, but the plan reviewer should see the alternatives and be able to redirect to a different choice if necessary.
+- **The same behaviour in more than one place** — when the change implements one behaviour on several platforms, in several services or in several copies of the same logic, list its rules up front, one sentence each ("a refused save leaves no failure notice"), with the file and function planned for it on each side and any deliberate difference with its reason. The implementer builds the second side from the first side's code and this list, and keeps it as the parity table (`implement-next`, *Implement*); prose that describes the behaviour once leaves each copy to its author's assumptions.
+- **Clients already deployed** — when the change alters something other code already in use consumes (an endpoint, a message, a schema, stored data, a file format), find who consumes it: older versions of an app still installed, browser tabs left open across a deploy, other services. Say what each does with the changed behaviour and how it keeps working — or why it need not.
 - **Anything else** — do whatever additional analysis you deem necessary to plan the change well.
 
-Fold the conclusions of this analysis into the plan below (in the Summary and Risks sections as appropriate).
+Fold the conclusions of this analysis into the plan below (in the Summary, Risks and Parity sections as appropriate).
 
 ## 5. Write the plan
 
@@ -69,7 +73,8 @@ Write `plans/<KEY>.md` with these sections:
 - **Context** — current mechanisms relevant to the issue and relation to other plans
 - **Choices** — the chosen approach and any design/architecture alternatives considered with pros and cons. For an issue labelled `make-alternatives`, name the two or three approaches worth building and pre-select none: `implement-alternatives` builds each of them
 - **Files to Change** — concrete files, with functions to modify or add in each
-- **Risks / Edge Cases** — risks, edge cases, dependencies
+- **Risks / Edge Cases** — risks, edge cases, dependencies, and what clients already deployed do with the change (step 4)
+- **Parity** — only when the same behaviour lives in more than one place: the rules from step 4, one row each
 
 The plan must be executable by another agent with no context beyond the repo and the plan itself.
 
@@ -101,6 +106,7 @@ Resolve the thread like this:
 - **An answer wins.** Replies are terse (`1: yes`, `2: b`) and refer to questions by number. Where free text contradicts the options that were offered, follow the free text — the human is right.
 - **An unanswered question takes the default stated in the question.** Silence was declared a safe answer when it was asked.
 - **A "Taken as given" line nobody corrected stands** as a statement about the product.
+- **A deferred review finding is a requirement.** A comment opening with the marker line `**Deferred review finding**` was left by another story's review (`review-code`): a problem that story handed to this one. Plan and build its fix as part of this story — unless the PR the note names was closed without merging, in which case the change it came from never landed and the note is void. A merged PR, or one still in review, counts: building the fix early costs less than losing it.
 - **Ignore other factory comments** — plan links, blocked notes, PR URLs, and any `**Iteration note**` comments left in older threads before iterations began writing what they learned into the project's own files. They are not requirements; where one disagrees with the thread's answers, the answers win.
 
 Nothing removes the `needs-refinement` tag automatically; a human does that when the answers satisfy them. Its presence on a claimed issue is not a reason to stop.

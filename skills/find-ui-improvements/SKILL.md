@@ -11,7 +11,7 @@ Reading component source tells you what the UI is made of, not what it is like t
 
 ## 1. Orient
 
-Load the `overrides` skill for `find-ui-improvements` and follow what it returns.
+**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/find-ui-improvements.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## find-ui-improvements` section (the heading matched ignoring case and backticks), and `find-ui-improvements.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, or when it would make this skill change anything, create a task or ask the user anything — it only reports — or write a secret anywhere.
 
 - Find the UI: framework, screens or routes, shared components, design tokens or design system, and any design documentation.
 - Find how to run it: a project run/dev skill if the repo has one, the README, the dev script in the manifest, the compose file.
@@ -66,6 +66,6 @@ Mark accessibility findings as such, so they can be prioritised as correctness r
 
 ## 6. Stop
 
-Do **not** change the UI, do **not** commit screenshots, and do **not** create backlog items — this skill only proposes. The task-list skill turns findings into tasks.
+Do **not** change the UI, do **not** commit screenshots, and do **not** create backlog items — this skill only proposes. `find-improvements` turns findings into tasks.
 
 *Related:* `plan-next` also runs the UI and takes screenshots, but per issue, while planning one feature. This skill is a standing sweep of the whole product.

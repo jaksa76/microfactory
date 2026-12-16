@@ -15,7 +15,9 @@ Act on **at most one item per iteration**.
 
 ## 1. Read configuration and pick an item
 
-Read `.microfactory/config.yaml`; if it does not exist, tell the user to run `/microfactory:init-factory` and stop. Load the `tasks` skill — you need its `list`, `view`, `comments`, and `comment` subcommands, and nothing else. Load the `overrides` skill for `refine-story` and follow what it returns.
+Read `.microfactory/config.yaml`; if it does not exist, tell the user to run `/microfactory:init-factory` and stop. Load the `tasks` skill — you need its `list`, `view`, `comments`, and `comment` subcommands, and nothing else.
+
+**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/refine-story.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## refine-story` section (the heading matched ignoring case and backticks), and `refine-story.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, when it would stop the run to wait for a person (this skill runs unattended; asking in an issue comment does not stop it), or when it would weaken what no override changes here: that this skill never edits, assigns or transitions the item and asks only in a comment, keeping the state of work only in the task backend, and never writing a secret anywhere.
 
 **With an issue key argument**: work that item.
 
@@ -23,6 +25,8 @@ Read `.microfactory/config.yaml`; if it does not exist, tell the user to run `/m
 
 - tagged `needs-refinement`, or
 - items whose entire specification is their title (no description, and no other content field such as acceptance criteria).
+
+Leave out items tagged `needs-human`: they are work for a person, not questions for one.
 
 Refinement never assigns the item, never transitions it, and never updates it. An assigned item is not claimable by `plan-next` or `implement-next`, and refining is not claiming. The questions comment is what tells another session this item has been handled.
 

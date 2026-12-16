@@ -11,7 +11,7 @@ Bias toward **subtraction**. Every dependency is a permanent liability — suppl
 
 ## 1. Orient
 
-Load the `overrides` skill for `find-library-improvements` and follow what it returns.
+**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/find-library-improvements.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## find-library-improvements` section (the heading matched ignoring case and backticks), and `find-library-improvements.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, or when it would make this skill change anything, create a task or ask the user anything — it only reports — or write a secret anywhere.
 
 - Find the manifests and lockfiles, and which ecosystems are in play (a repo often has more than one).
 - Note whether versions are pinned and whether lockfiles are committed.
@@ -74,4 +74,4 @@ Open with the dependency picture in a few lines — ecosystems, how many direct 
 
 ## 6. Stop
 
-Do **not** edit manifests or lockfiles, do **not** run installers, and do **not** create backlog items — this skill only proposes. The task-list skill turns findings into tasks.
+Do **not** edit manifests or lockfiles, do **not** run installers, and do **not** create backlog items — this skill only proposes. `find-improvements` turns findings into tasks.

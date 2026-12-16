@@ -40,6 +40,8 @@ By mode and the `plan_by_default` setting:
 | plan-review | either | `[?]` |
 | implementation-review | either | `[>]` |
 
+A line with a `[needs-human]` tag is never eligible for planning or implementation.
+
 `[>]` is both In Progress and In Review, and the file has no assignees. The backend is single-user, so an implementer looking for items in implementation review is not working on any of them: every `[>]` line it sees is waiting on review.
 
 ## Claiming an item

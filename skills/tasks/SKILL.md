@@ -54,6 +54,8 @@ One contract, four backends. This file defines the **subcommands** and the rules
 | plan-review | either | in the `Awaiting Plan Review` status |
 | implementation-review | either | in the `In Review` status |
 
+An item tagged `needs-human` is never eligible for planning or implementation, whatever the table says: it is work an agent cannot do (a credential to provide, infrastructure to build), filed by the factory when it met it (`review-code`). A person does it and closes it.
+
 "Tagged" is a label, tag, or inline `[tag]` marker, whichever the backend has; each backend doc states the exact query.
 
 Moving an item to `Awaiting Plan Review` or `In Review` unassigns it, so an unassigned item in either status is waiting on a human, not being worked. Where `in_review` is `null` the item stays in `in_progress` when it is unassigned, so `implementation-review` matches unassigned items in that status instead; where both are `null`, it finds nothing.

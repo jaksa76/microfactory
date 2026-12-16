@@ -7,13 +7,15 @@ description: Sweep the project for improvements and turn the chosen ones into ba
 
 One sweep: choose areas → run the finders → merge and rank → **get approval** → create tasks → report.
 
-This is the only skill that creates tasks. The finders themselves never write to the backend.
+The finders themselves never write to the backend: this skill creates the findings the user chooses.
 
 ## 1. Read configuration
 
 Read `.microfactory/config.yaml` in the project root. If it does not exist, tell the user to run `/microfactory:init-factory` and stop.
 
-Load the `tasks` skill — you will need its `list` and `create` subcommands and its eligibility rules. Load the `overrides` skill for `find-improvements` and follow what it returns.
+Load the `tasks` skill — you will need its `list` and `create` subcommands and its eligibility rules.
+
+**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/find-improvements.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## find-improvements` section (the heading matched ignoring case and backticks), and `find-improvements.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, or when it would weaken what no override changes here: that nothing is created until the user approves it, that the finders change nothing, and never writing a secret anywhere. A person runs this skill, so an override may add to the conversation with them.
 
 ## 2. Choose the areas to sweep
 

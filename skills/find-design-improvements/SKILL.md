@@ -9,7 +9,7 @@ One analysis pass: orient → hunt for smells → filter → report ranked findi
 
 ## 1. Orient
 
-Load the `overrides` skill for `find-design-improvements` and follow what it returns.
+**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/find-design-improvements.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## find-design-improvements` section (the heading matched ignoring case and backticks), and `find-design-improvements.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, or when it would make this skill change anything, create a task or ask the user anything — it only reports — or write a secret anywhere.
 
 - Read what the project says about itself: `CLAUDE.md`/`AGENTS.md`, `README`, `docs/`, ADRs.
 - Read the build and manifest files to learn the module boundaries the project intends.
@@ -55,4 +55,4 @@ If nothing meets the bar, say so plainly. A short honest list beats a padded one
 
 ## 5. Stop
 
-Do **not** implement anything and do **not** create backlog items — this skill only proposes. To turn findings into tasks, the user runs the task-list skill; to implement one, they pick it up as a normal backlog item.
+Do **not** implement anything and do **not** create backlog items — this skill only proposes. To turn findings into tasks, the user runs `find-improvements`; to implement one, they pick it up as a normal backlog item.

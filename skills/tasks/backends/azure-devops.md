@@ -81,6 +81,8 @@ With `current_sprint_only: true`, add `AND [System.IterationPath] = @CurrentIter
 | plan-review | either | `AWAITING_PLAN_REVIEW` |
 | implementation-review | either | `IN_REVIEW` |
 
+Planning and implementation also add `AND [System.Tags] NOT CONTAINS 'needs-human'`.
+
 Expand `TYPES`, `AREAS`, `INITIAL`, `AWAITING_PLAN_REVIEW`, `APPROVED` and `IN_REVIEW` in the query; WIQL has no macros of its own for them. A planned item leaves the initial state, so it cannot be planned twice.
 
 WIQL does **not** error on a state, type or area name that does not exist — it just matches nothing, so a state renamed after `init-factory` ran makes the factory look idle. When a `find` returns no items, say which state names, types and areas the query used, and the team when the sprint filter is on, so that an idle factory and a stale name can be told apart.

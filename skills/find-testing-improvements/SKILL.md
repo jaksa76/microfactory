@@ -9,7 +9,7 @@ One analysis pass: orient → hunt for gaps → filter → report ranked finding
 
 ## 1. Orient
 
-Load the `overrides` skill for `find-testing-improvements` and follow what it returns.
+**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/find-testing-improvements.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## find-testing-improvements` section (the heading matched ignoring case and backticks), and `find-testing-improvements.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, or when it would make this skill change anything, create a task or ask the user anything — it only reports — or write a secret anywhere.
 
 - Find the suites and the layers that exist: unit, integration, end-to-end, contract, manual scripts.
 - Find how they are actually invoked. The CI configuration is the authority on what runs; the README often describes an older setup.
@@ -55,6 +55,6 @@ If the suite is in good shape, say so and keep the list short.
 
 ## 5. Stop
 
-Do **not** write tests and do **not** create backlog items — this skill only proposes. The task-list skill turns findings into tasks; implementation happens through the normal backlog.
+Do **not** write tests and do **not** create backlog items — this skill only proposes. `find-improvements` turns findings into tasks; implementation happens through the normal backlog.
 
 *Related:* the [agentize](https://github.com/jaksa76/agentize) plugin scores a project against fixed readiness criteria (C5.2 unit coverage, C5.3 integration/e2e maturity, C7.1 test isolation). Use that to grade, this to get concrete work proposals.

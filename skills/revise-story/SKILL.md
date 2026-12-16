@@ -9,7 +9,9 @@ The story already has an implementation under review that was sent back. Fix tha
 
 ## 1. Claim
 
-When `implement-next` handed the story over, it is already claimed and read — skip to step 2. With an issue key argument, do `implement-next` steps 1–3 for that key first.
+When `implement-next` handed the story over, it is already claimed and read. With an issue key argument, do `implement-next` steps 1–3 for that key first.
+
+**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/revise-story.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## revise-story` section (the heading matched ignoring case and backticks), and `revise-story.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, when it would stop the run to wait for a person (this skill runs unattended; asking in an issue comment does not stop it), or when it would weaken what no override changes here: the claim protocol (the `tasks` skill), that the change is reviewed and nothing is committed or pushed before the review's findings are all in (`review-code`), keeping the state of work only in the task backend, and never writing a secret anywhere. `implement-next`'s and `plan-next`'s overrides were already read by `implement-next`'s step 2, whichever way this skill started, and they apply to the implement and verify steps this skill borrows (and through them `plan-next`'s); where they conflict with `revise-story`'s, `revise-story`'s win. The review reads its own (`review-code`).
 
 ## 2. Find the existing work and its feedback
 
@@ -20,15 +22,15 @@ If you cannot tell why the story was sent back, comment on the story asking, lea
 
 ## 3. Fix
 
-Follow `implement-next` steps 6–8 with the feedback as the specification for this iteration, correcting `plans/<KEY>.md` where the feedback contradicts it. The cold reviewer also gets the feedback and the branch's full diff against the default branch, and checks that each item was addressed.
+Follow `implement-next` steps 6–8 with the feedback as the specification for this iteration, correcting `plans/<KEY>.md` where the feedback contradicts it. Its review (`review-code`) also gets the feedback and the branch's full diff against the default branch, and every pass checks that each item was addressed.
 
 - **One fix per cause.** Before fixing, group the feedback by cause: the same point raised by two reviewers, the same problem in two parts of the change, the same rule broken in several files. Fix each group once.
-- **A cited rule applies to the whole change.** When feedback cites a written rule of the project (its `CLAUDE.md`, a coding guideline), apply it to every file the branch changes, not only the line commented on, so the reviewer does not find it again. The cold reviewer checks the whole diff against that rule too.
+- **A cited rule applies to the whole change.** When feedback cites a written rule of the project (its `CLAUDE.md`, a coding guideline), apply it to every file the branch changes, not only the line commented on, so the reviewer does not find it again. The cold reviewer checks the whole diff against that rule too. Feedback that names a defect rather than a rule is fixed by stating the rule it breaks, applying it to every file the branch changes, fixing the cause, and testing the rule with at least one case the reviewer did not name.
 
 ## 4. Push and hand back
 
-1. Commit and push the existing branches: all the feedback in one commit and one push per branch, because each push re-runs the PR's CI.
+1. Commit and push the existing branches: all the feedback in one commit and one push per branch, because each push re-runs the PR's CI. Bring the PR description's review sections (`review-code`, *Hand back*: *Open review findings*, the parity table, *Review findings not fixed*) up to date with this revision's review, and post its deferred review findings as `implement-next` step 9 describes.
 2. Reply to each piece of feedback where it was left — the PR thread, the commit, or the story — with how it was addressed, or why not. For a group fixed once, reply in every place of the group with the same commit, and name the other places it answers. `review-feedback` counts a reply only in the place the feedback is, so an answer given elsewhere leaves it looking unaddressed. Reopen a closed PR, or open a new one referencing it if it cannot be reopened.
-3. Transition the story to `In Review`.
+3. Transition the story to `In Review` — unless the review handed back a finding that blocks it: then push the branches all the same, leave the story In Progress, and comment the `**Blocked**` note `implement-next` step 9 describes. Once a person has done the `needs-human` tasks and sent the story back, this skill runs again on the same branches.
 
 Then do `implement-next` step 10.

@@ -11,7 +11,9 @@ This is the front of the pipeline: `breakdown-feature` → `refine-story` (for t
 
 ## 1. Read configuration and take the input
 
-Read `.microfactory/config.yaml`; if it does not exist, tell the user to run `/microfactory:init-factory` and stop. Load the `tasks` skill — you need its `list`, `view`, and `create` subcommands. Load the `overrides` skill for `breakdown-feature` and follow what it returns.
+Read `.microfactory/config.yaml`; if it does not exist, tell the user to run `/microfactory:init-factory` and stop. Load the `tasks` skill — you need its `list`, `view`, and `create` subcommands.
+
+**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/breakdown-feature.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## breakdown-feature` section (the heading matched ignoring case and backticks), and `breakdown-feature.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, or when it would weaken what no override changes here: that nothing is created until the user approves it, and never writing a secret anywhere. A person runs this skill, so an override may add to the conversation with them.
 
 The input is a file path, a URL, or text the user pastes. **Read all of it before slicing anything** — requirement documents contradict themselves across sections, and a breakdown built from the first half will be wrong.
 
