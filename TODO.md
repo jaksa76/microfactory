@@ -61,3 +61,11 @@
 - [ ] TODO-36 - add a looping mechanism for when running in copilot
 - [ ] TODO-37 - add a looping mechanism for when running in codex
 - [ ] TODO-38 - generic fallback when subagents are unavailable
+- [ ] TODO-72 - [needs-plan] review-code: use Claude's code-review skill when it is available
+- [ ] TODO-73 - revise-story includes a prompt
+- [ ] TODO-74 - implement-alternatives refers to internal steps of implement-next
+- [ ] TODO-75 - revise-story references internal sections of implement-next
+- [ ] TODO-76 - [needs-plan] identify steps common to several skills and consider extracting them into their own skills
+- [ ] TODO-77 - [needs-plan] add refactoring steps in the process
+- [ ] TODO-78 - README is not explanatory: start with a guide to the basic functionality, then one section per additional mechanism
+- [ ] TODO-79 - ARCHITECTURE is too detailed: it should focus on explaining how the skills and config files fit together, not repeat the whole logic in the skills
