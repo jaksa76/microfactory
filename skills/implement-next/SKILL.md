@@ -15,7 +15,7 @@ Load the `tasks` skill for all task operations below; each is one of its subcomm
 
 ## 2. Prepare the working tree
 
-Pull the latest default branch.
+Check out the default branch and pull it (`git checkout <default>`, `git pull --no-rebase`). The previous iteration may have left the checkout on a story's feature branch, and everything this iteration reads — the overrides, the project's instruction files, the code a new branch starts from — must come from the up-to-date default branch. If uncommitted changes stop the checkout, do not stash or discard them: they are somebody's work. Report them and end the iteration.
 
 Then, after the pull, so that a change to the override files that was just merged applies to this iteration, read the project's overrides.
 
