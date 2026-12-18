@@ -13,7 +13,7 @@ Read every source that applies; a reviewer uses whichever is at hand, and feedba
 
 | Source | For an implementation | For a plan |
 |---|---|---|
-| **Pull requests** | the story's PRs: those from its `feature/<KEY>` branches (`gh pr list --head feature/<KEY> --state all`, `az repos pr list --source-branch feature/<KEY> --status all`) — review threads, inline review comments, general comments, and reviews that request changes | any PR that changes `plans/<KEY>.md`, where a project sends plans through one |
+| **Pull requests** | the story's PRs: those from its `feature/<KEY>` branches (`gh pr list --head feature/<KEY> --state all`, `az repos pr list --source-branch feature/<KEY> --status all`) — review threads, inline review comments, general comments, and reviews that request changes (on Azure Repos, *Waiting for author* and *Rejected* votes) | any PR that changes `plans/<KEY>.md`, where a project sends plans through one |
 | **Commits** | comments on the commits of those branches that are not on the default branch (on GitHub, `gh api repos/<owner>/<repo>/commits/<sha>/comments`) | comments on the commits that touched `plans/<KEY>.md` (`git log --format=%H -- plans/<KEY>.md`, then the same call) |
 | **Issue** | the story's comments, with the `tasks` skill's `comments` | the same |
 
@@ -22,6 +22,8 @@ A host or backend that lacks a source simply contributes nothing: Azure Repos ha
 ## What counts
 
 **Feedback** is anything in those sources written by someone other than you — not the account you push and comment as on the repository host, and not your account on the task backend. An approval is not feedback, and neither is the comment that comes with it.
+
+A **review that requests changes** is feedback even when it carries no text. On GitHub it is a review in the `CHANGES_REQUESTED` state. Azure Repos has no such review: a reviewer votes *Waiting for author* (−5) or *Rejected* (−10) instead. Each vote is recorded as a system thread of the PR whose `CodeReviewThreadType` property is `VoteUpdate`, with `CodeReviewVoteResult` holding the vote (`az devops invoke --area git --resource pullRequestThreads --route-parameters project=<project> repositoryId=<repo> pullRequestId=<id> --api-version 7.1`). Its `publishedDate` is when the vote was cast, so it is unaddressed by the rule below like any other feedback. A vote with no comment of its own asks for the changes the reviewer's comments in that PR describe.
 
 Feedback is **unaddressed** when it is newer than both:
 
@@ -36,4 +38,4 @@ Feedback that is newer than the last change but sits in a place you never replie
 
 ## Is the round over
 
-A reviewer often leaves comments one at a time, and every revision push re-runs CI, so a revision should start once the reviewer has finished. The **round is over** when the newest unaddressed feedback is older than `review_quiet_period` from config. A missing key means 15 minutes, and `0` means no wait. A submitted review that requests changes also ends the round, because the reviewer has said they are done.
+A reviewer often leaves comments one at a time, and every revision push re-runs CI, so a revision should start once the reviewer has finished. The **round is over** when the newest unaddressed feedback is older than `review_quiet_period` from config. A missing key means 15 minutes, and `0` means no wait. An unaddressed review that requests changes (above) also ends the round, because the reviewer has said they are done.
