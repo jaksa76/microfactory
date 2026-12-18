@@ -69,3 +69,7 @@
 - [ ] TODO-77 - [needs-plan] add refactoring steps in the process
 - [ ] TODO-78 - README is not explanatory: start with a guide to the basic functionality, then one section per additional mechanism
 - [ ] TODO-79 - ARCHITECTURE is too detailed: it should focus on explaining how the skills and config files fit together, not repeat the whole logic in the skills
+- [?] TODO-80 [needs-plan] - review-code: skeptic agents try to refute each finding before it is fixed, so no finding is set aside by the agent that wrote the change
+  - Note: from checkit-learning-monorepo's docs/review (review-workflow.js, method.md step 5).
+- [?] TODO-81 [needs-plan] - review-code: reviewers report how deep they went, and a coverage critic names what the review did not look at before the findings are fixed
+  - Note: from checkit-learning-monorepo's docs/review (review-workflow.js, method.md step 6). Builds on TODO-80.
