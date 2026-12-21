@@ -1,11 +1,11 @@
 ---
 name: plan-next
-description: Run one planning iteration of the microfactory — claim the next planning-eligible issue from the configured backend, explore the codebase, write plans/<KEY>.md, push it, and put the issue up for plan review. Hands stories whose plan was sent back — or, with auto_revise_plan on, plans awaiting review with unaddressed feedback — to revise-plan. Takes the issue key work-next chose; without one, lets work-next choose among planning work only, so it still runs as a /loop target of its own (e.g. /loop 10m /microfactory:plan-next); also takes an issue key to plan a specific issue.
+description: Run one planning iteration of the microfactory — claim the next planning-eligible issue from the configured backend, explore the codebase, write plans/<KEY>.md, have it reviewed and corrected by fresh agents (review-plan), push it, and put the issue up for plan review. Hands stories whose plan was sent back — or, with auto_revise_plan on, plans awaiting review with unaddressed feedback — to revise-plan. Takes the issue key work-next chose; without one, lets work-next choose among planning work only, so it still runs as a /loop target of its own (e.g. /loop 10m /microfactory:plan-next); also takes an issue key to plan a specific issue.
 ---
 
 # Plan the next issue
 
-One planning iteration: claim → explore → write plan → push → request review. Do **not** implement anything in this mode.
+One planning iteration: claim → explore → write plan → review it → push → request review. Do **not** implement anything in this mode.
 
 ## 1. Read configuration
 
@@ -21,7 +21,7 @@ Plan in the checkout as it is. It may be shared with a person, or left on a feat
 - If the checkout is not on the default branch, or has uncommitted changes, warn: name the branch and the changed files. The code you explore then includes work that is not on the default branch, but the plan still describes a change to the default branch. Do not build on that work as if it were there. Where it matters, read the default branch's version of a file (`git show origin/<default>:<path>`), and say in the plan's **Risks / Edge Cases** which branch and uncommitted changes it was written next to.
 - Then, after the pull, so that a change to the override files that was just merged applies to this iteration, read the project's overrides.
 
-**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/plan-next.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## plan-next` section (the heading matched ignoring case and backticks), and `plan-next.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, when it would stop the run to wait for a person (this skill runs unattended; asking in an issue comment does not stop it), or when it would weaken what no override changes here: the claim protocol (the `tasks` skill), that planning implements nothing and commits nothing but the plan, keeping the state of work only in the task backend, and never writing a secret anywhere.
+**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/plan-next.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## plan-next` section (the heading matched ignoring case and backticks), and `plan-next.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, when it would stop the run to wait for a person (this skill runs unattended; asking in an issue comment does not stop it), or when it would weaken what no override changes here: the claim protocol (the `tasks` skill), that planning implements nothing and commits nothing but the plan, that the plan is reviewed before it is published (`review-plan`), keeping the state of work only in the task backend, and never writing a secret anywhere.
 
 ## 3. Claim an issue
 
@@ -75,12 +75,16 @@ The plan must be executable by another agent with no context beyond the repo and
 
 **Check for overlaps.** Compare **Files to Change** with the files each plan in flight lists in its own **Files to Change**, and with the files each branch in review changes. For each overlap, read what the other change does in those files (its plan, or `git diff origin/<default>...<branch> -- <files>`) and make the plan build on it: describe those files as they will be once the other change lands, name that story in **Context** and on its `**Depends on:**` line, and say in **Risks** which of the two has to land first and where they will conflict. An overlap does not stop planning, and the plan never takes over the other story's work.
 
-## 6. Publish and request review
+## 6. Review the plan
+
+Load the `review-plan` skill and follow it, with the complete issue and its settled thread (step 3), the plan, the neighbours you read (step 3) and the state of the checkout (step 2). It hands the plan to fresh reviewers, corrects it from their findings and hands back the review sections. Publish only once it has handed back.
+
+## 7. Publish and request review
 
 1. Commit **only** the plan file (`Add plan for <KEY>`) to the default branch, or to the branch a `plan-next` override names, and push it. Nothing else in the checkout goes into the commit, except the item itself on the `todo` backend (below).
    - **The checkout is on that branch:** `git commit -m "Add plan for <KEY>" -- plans/<KEY>.md` commits that path alone, whatever else is staged or modified. Push; if the push is rejected, `git pull --no-rebase` and push again.
    - **The checkout is on another branch:** commit without switching, so the checkout's branch, index and files stay as they are. Build the commit on `origin/<branch>` with a temporary index: point `GIT_INDEX_FILE` at a scratch file, then `git read-tree origin/<branch>`, `git update-index --add --cacheinfo 100644,<blob>,plans/<KEY>.md` (the blob id from `git hash-object -w plans/<KEY>.md`), `git write-tree`, `git commit-tree <tree> -p origin/<branch> -m "Add plan for <KEY>"`, and `git push origin <commit>:refs/heads/<branch>`. If the push is rejected, fetch and start again from `read-tree`. Then delete the local `plans/<KEY>.md`: the plan now lives on that branch, and an untracked copy would block a later checkout or pull of it.
-2. Comment on the issue with a link to the plan file (derive the blob URL from the git remote when it is a GitHub repo; otherwise mention the repo path `plans/<KEY>.md`).
+2. Comment on the issue with a link to the plan file (derive the blob URL from the git remote when it is a GitHub repo; otherwise mention the repo path `plans/<KEY>.md`), followed by the review sections `review-plan` handed back. Wherever else the plan is put up for review — a pull request an override opens for it — its description carries them too.
 3. Transition the issue to `Awaiting Plan Review`.
 
 Steps 2–3 are best effort: if they fail, warn and finish — the pushed plan is the important artifact.
