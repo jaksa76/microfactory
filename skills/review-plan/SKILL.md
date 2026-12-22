@@ -21,7 +21,7 @@ The caller has read the config, claimed and read the issue, and supplies:
 
 The same setting that chooses who reviews code chooses who reviews a plan. A *cold review* — handing the plan to fresh agents — is the default; `deep_review: false` in config turns it off for the project. Labels override the config per issue: `needs-review` forces the cold review on, `skip-review` forces it off, and `skip-review` wins if an issue carries both. A missing `deep_review` key means **true**.
 
-The setting chooses *who* reviews, never *whether*. With the cold review off, review the plan yourself with the same brief, the same form of findings and the same rules for fixing them, and say in your report that the cold review was skipped and which setting or label skipped it. If the environment cannot run a separate agent, do the same and say so: that is a capability the environment lacks, not a configuration choice.
+The setting chooses *who* reviews, never *whether*. With the cold review off, review the plan yourself with the same brief, the same form of findings and the same rules for fixing them, and say in your report that the cold review was skipped and which setting or label skipped it. If the environment cannot run a separate agent at all (launching one fails), do the same and say so: that is a capability the environment lacks, not a configuration choice. Agents that only run in the background are not that case; see *Wait for the findings*.
 
 **When it is on, hand the review to fresh agents, not to yourself.** You know why the plan says what it says, so you read it as you meant it; an agent seeing it cold reads what it says, and checks it.
 
@@ -69,7 +69,7 @@ Ask for high effort explicitly for every review agent: an agent runs at its defa
 
 ## 3. Wait for the findings
 
-The plan is not published while a review is outstanding: findings that land after the plan went up for review are comments the person reviewing it has to make again. Where delegated agents run detached unless told otherwise, ask for the form that hands you the findings before you continue. With more than one reviewer, launch them together and await all of them.
+The plan is not published while a review is outstanding: findings that land after the plan went up for review are comments the person reviewing it has to make again. Ask for the form that hands you the findings before you continue. Where agents only run in the background, wait for their reports in short steps: a sleep of about ten seconds per call, checking after each one whether they have arrived. A report reaches you only between calls, so never block in one long command, and never end your turn: a subagent whose turn ends has finished, and the reports reach no one. With more than one reviewer, launch them together and await all of them.
 
 ## 4. Fix the findings
 
