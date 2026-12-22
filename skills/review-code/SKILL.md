@@ -88,8 +88,14 @@ The reviewer works without your context and will sometimes be wrong: a finding t
 
 1. State the rule in a sentence.
 2. Apply it to every file the change touches, not only the place named: the other branches of the same code, other state that causes the same symptom, the other copy of the logic (the parity table's other side), the other edges and positions.
-3. Fix the cause. The reviewer's hint fixes the one scenario it traced; it is a starting point, not the specification.
-4. Write tests for the rule, including at least one case the reviewer did not name, and check that each fails without the fix.
+3. **When the finding is about behaviour, write its tests before the fix**, and run them. Cover the reviewer's scenario and at least one case it did not name.
+   - The test of the reviewer's scenario must fail, and for the reason the finding gives, not a typo or a missing symbol. If it passes, it has not reproduced the finding: correct the test, or, if the scenario really cannot happen, reject the finding with that test as the reason (within the limits below).
+   - A test of another case may already pass: the rule holds there. Keep it if the fix could break that case; never bend it until it fails.
+   - Start each test where the user or the caller starts, and reach the broken state only through what they do. A test that sets up by hand what the code should have done (focusing the tree before checking that a tap gives it the keyboard) passes over the bug.
+   - Where no automated test can show the behaviour here (it needs a device, or a service that does not run), say so with the finding, and check the fix the closest way there is.
+4. Fix the cause, and run the tests again: they pass. The reviewer's hint fixes the one scenario it traced; it is a starting point, not the specification.
+
+A finding with no behaviour behind it (a document, a name, dead code, a text) needs no new test.
 
 This is what `revise-story` does with a written rule cited in human feedback (*A cited rule applies to the whole change*), applied to every finding.
 
@@ -116,11 +122,11 @@ Update any documentation the change invalidates. Then run the project's tests; t
 Only when the cold review is on. After the first review's findings are fixed and the tests pass, launch **one** more review — fresh agents that did not do the first pass, with the same brief, inputs, effort and form of findings, split by lens the same way when the first pass was — and give it, in addition:
 
 - the full diff as it is now (the whole change, not the fixes alone),
-- the first review's findings, each with what was fixed and where (files, functions, tests), or why it was rejected, deferred or left as pre-existing.
+- the first review's findings, each with what was fixed and where (files, functions, and the tests that failed before the fix, or why there is none), or why it was rejected, deferred or left as pre-existing.
 
 It works in this order:
 
-1. **Each fix.** Does it close the rule everywhere the change touches? Does it break anything around it: leaving and rejoining, reconnecting, undo, retries, a long session, an operation running at the same time? Does every test the fix added or changed still fail when the behaviour breaks?
+1. **Each fix.** Does it close the rule everywhere the change touches? Does it break anything around it: leaving and rejoining, reconnecting, undo, retries, a long session, an operation running at the same time? Does every test the fix added or changed still fail when the behaviour breaks, and does it start from the user's or caller's action rather than from a state set up by hand?
 2. **Each finding not fixed.** It may contest a rejection, deferral or "pre-existing" whose reason does not hold. A contested finding is fixed, or listed as open (in direct mode, fixed, or rejected again with the reason).
 3. **The parity table**, when the change has one.
 4. **The rest of the change**, without re-reporting the findings already listed.

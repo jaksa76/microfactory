@@ -25,7 +25,7 @@ If you cannot tell why the story was sent back, comment on the story asking, lea
 Follow `implement-next` steps 6–8 with the feedback as the specification for this iteration, correcting `plans/<KEY>.md` where the feedback contradicts it. Its review (`review-code`) also gets the feedback and the branch's full diff against the default branch, and every pass checks that each item was addressed.
 
 - **One fix per cause.** Before fixing, group the feedback by cause: the same point raised by two reviewers, the same problem in two parts of the change, the same rule broken in several files. Fix each group once.
-- **A cited rule applies to the whole change.** When feedback cites a written rule of the project (its `CLAUDE.md`, a coding guideline), apply it to every file the branch changes, not only the line commented on, so the reviewer does not find it again. The cold reviewer checks the whole diff against that rule too. Feedback that names a defect rather than a rule is fixed by stating the rule it breaks, applying it to every file the branch changes, fixing the cause, and testing the rule with at least one case the reviewer did not name.
+- **A cited rule applies to the whole change.** When feedback cites a written rule of the project (its `CLAUDE.md`, a coding guideline), apply it to every file the branch changes, not only the line commented on, so the reviewer does not find it again. The cold reviewer checks the whole diff against that rule too. Feedback that names a defect rather than a rule is fixed the way `review-code` fixes a finding (*Fix the findings*, the numbered steps): state the rule it breaks, apply it to every file the branch changes, write the tests before the fix, then fix the cause.
 
 ## 4. Push and hand back
 
