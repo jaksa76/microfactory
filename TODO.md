@@ -46,7 +46,7 @@
 - [ ] TODO-33 - create a "start-refining" skill that starts the refine-story loop, interval from a `refine_interval` config key (default 1h)
 - [ ] TODO-50 - add a skill to scan the CI pipelines and fix any bugs
 - [ ] TODO-54 - add a `needs-stacked-branch` label so a story is implemented on a branch stacked on another story's open PR instead of on the default branch
-- [ ] TODO-59 - merge the loops into one: each iteration decides the next activity [needs-plan]
+- [x] TODO-59 - merge the loops into one: each iteration decides the next activity [needs-plan]
 - [ ] TODO-58 - create a grand plan document built from the whole backlog, which plan-next consults and a separate skill refreshes occasionally [needs-plan]
 - [ ] TODO-71 - treat a story's PR that is blocked as work to finish before new work: a failing CI check counts as unaddressed feedback, running checks keep the review round open, and a PR that conflicts with the default branch (so CI cannot run) gets the default branch merged [needs-plan]
   - Note: from the feature 18872 analysis: 5 of 6 PRs conflicted with develop when opened, so Azure DevOps queued no build for hours. Slots into band 2 ("finish what is in flight") of the merged loop, TODO-59.
@@ -64,7 +64,6 @@
 - [ ] TODO-37 - add a looping mechanism for when running in codex
 - [ ] TODO-38 - generic fallback when subagents are unavailable
 - [ ] TODO-72 - [needs-plan] review-code: use Claude's code-review skill when it is available
-- [ ] TODO-73 - revise-story includes a prompt
 - [ ] TODO-74 - implement-alternatives refers to internal steps of implement-next
 - [ ] TODO-75 - revise-story references internal sections of implement-next
 - [ ] TODO-76 - [needs-plan] identify steps common to several skills and consider extracting them into their own skills
