@@ -50,7 +50,7 @@
 - [ ] TODO-58 - create a grand plan document built from the whole backlog, which plan-next consults and a separate skill refreshes occasionally [needs-plan]
 - [ ] TODO-71 - treat a story's PR that is blocked as work to finish before new work: a failing CI check counts as unaddressed feedback, running checks keep the review round open, and a PR that conflicts with the default branch (so CI cannot run) gets the default branch merged [needs-plan]
   - Note: from the feature 18872 analysis: 5 of 6 PRs conflicted with develop when opened, so Azure DevOps queued no build for hours. Slots into band 2 ("finish what is in flight") of the merged loop, TODO-59.
-- [ ] TODO-61 - add a licence [needs-plan]
+- [x] TODO-61 - add a licence [needs-plan]
 - [ ] TODO-63 - add an icon [needs-plan]
 - [?] TODO-34 - create a skill that reviews all the work done in a session and sends feedback for improving the microfactory itself [needs-plan]
   - Note: Needs somewhere to send them (e.g. gihub issues of microfactory project)

@@ -115,3 +115,9 @@ You do not have to write these files by hand: `/microfactory:customize always ru
 ## Legacy
 
 The previous implementations live on the `legacy` branch, under `legacy/`: `legacy/bash-factory/` (bash scripts + Docker worker containers, with its full test suite) and `legacy/hub/` (the original hub-based design).
+
+## License
+
+Copyright 2025-2026 [Codomain d.o.o.](https://codomain.io)
+
+Licensed under the [Apache License 2.0](LICENSE). Unless you state otherwise, contributions you submit are under the same license.
