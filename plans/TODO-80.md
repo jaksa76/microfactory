@@ -4,8 +4,7 @@
 
 Today `review-code` hands a finding straight from the reviewer to the implementer, and the implementer
 decides whether it is real: "the reviewer works without your context and will sometimes be wrong"
-(*Fix the findings*). Two failures in the feature 18872 analysis (checkit-learning-monorepo,
-`docs/review-findings.md`) come from that:
+(*Fix the findings*). Two failures in the analysis of a client project's feature come from that:
 
 - **Waived findings.** The implementer rejected or deferred two findings that were real. Both had a
   security consequence (cause 3). The current skill no longer lets the implementer waive those
@@ -34,7 +33,7 @@ not write the change.**
   code is not a defect"). After this change, the skeptics make that judgement and the implementer
   works from their verdict.
 - *The project's own review comes first* (step 3): a project's review skill or checklists replace
-  the lenses, and "everything else in this skill applies around it". checkit-learning-monorepo's
+  the lenses, and "everything else in this skill applies around it". The client project's
   review (`docs/review/automated.md`, run through its `.microfactory/overrides/review-code.md`)
   already refutes findings in `method.md` step 5. But it lets the driver refute them "yourself", and
   under microfactory the driver is the implementer. Its workflow script runs 2 skeptics per finding,
@@ -169,7 +168,7 @@ Details for `skills/review-code/SKILL.md`:
 - **Longer PR descriptions.** Refuted findings are one line each, under the existing *not fixed*
   heading, and no new heading is added.
 - **Duplicated verification in projects with their own review.** Covered by "a project's own
-  verification counts". For checkit-learning-monorepo this means:
+  verification counts". For the client project this means:
   - its subagent path (no workflows) gets real skeptics where today the implementer may refute;
   - if it ever runs `review-workflow.js`, which has 2 skeptics, those verdicts stand and nothing
     runs twice.

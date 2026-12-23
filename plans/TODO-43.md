@@ -53,7 +53,7 @@ the `AND`s and let assigned items through; the parentheses fix that as a side ef
 - The config example is commented out, so copying the template writes no mapping.
 - The old "ask the user once if neither `Done` nor `Closed` works" fallback is gone: it cannot run
   inside an unattended loop, and a failed transition after the work is already a warning.
-- Live check against `checkitlabsdev` / `CheckIT Learning`: the overridden queries parse, a
+- Live check against a client project's organization: the overridden queries parse, a
   `plan_approved` of `Ready` holds 141 items (so the warning would fire), and **WIQL returns no rows,
   not an error, for a state name that does not exist** — recorded in `azure-devops.md`.
 - A line in the `tasks` skill says a hand-edited map skips `init-factory`'s checks.
@@ -153,7 +153,7 @@ No automated suite exists for skills (see CLAUDE.md). Verification:
   today's backend docs. They must be identical.
 - **Override rendering.** With the example map above, render the same eight queries and read them
   back: `initial` becomes `IN ('New', 'To Do')`, `plan_approved` becomes `'Ready'`, and so on.
-- **Azure DevOps, read-only against the live org** (`checkitlabsdev` / `CheckIT Learning`):
+- **Azure DevOps, read-only against the live org** of a client project:
   run the overridden eligibility queries and the populated-state count for `Ready` (expect the
   existing ~119 items to trigger the warning). Also confirm what WIQL does with a state name that
   does not exist for a type (error, or silent empty result): that decides whether a stale name after

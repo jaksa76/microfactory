@@ -5,7 +5,7 @@
 Today a `review-code` reviewer hands back findings and the convention files it read, nothing more. A
 review that comes back empty is taken as clean, but an empty list can mean two things: the reviewer
 looked everywhere and found nothing, or it looked at a third of the change. Nothing tells them apart.
-In the feature 18872 analysis (checkit-learning-monorepo, `docs/review-findings.md`), each review ran
+In the analysis of a client project's feature, each review ran
 4–11 minutes over 3,800–7,700 diff lines. 22 real bugs went to the human reviewers, and several sat
 in code that no reviewer traced.
 
@@ -42,7 +42,7 @@ Two rules go with it:
 - **Depends on TODO-80.** That item adds *Verify the findings* (skeptics) after *Wait for the
   findings*. The coverage step goes between the two, so that findings from the gap reviewer are
   verified like every other finding.
-- **checkit-learning-monorepo.** Its `docs/review/scripts/review-workflow.js` already has this
+- **The client project whose review inspired this.** Its `docs/review/scripts/review-workflow.js` already has this
   critic. Its reviewers already report `checked`, `not_checked`, `ran` and `rules_read`, and its
   `method.md` step 6 has the depth rules. Under microfactory, though, it runs the subagent path,
   where no critic runs and the implementer does the depth check.
@@ -158,7 +158,7 @@ Details for `skills/review-code/SKILL.md`:
   Re-read `review-code` end to end for sentences that assume the critic ran.
 - **Callers that list review sections by name.** A missed one drops **Not checked** silently. To
   find them, grep for `Review findings not fixed`.
-- **checkit-learning-monorepo:**
+- **The client project:**
   - its reviewers already return the depth fields, so its reports fit unchanged;
   - its subagent path gets a critic it doesn't have today;
   - if it runs `review-workflow.js`, that critic's gaps are used and no second critic runs.

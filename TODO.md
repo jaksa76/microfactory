@@ -49,7 +49,7 @@
 - [x] TODO-59 - merge the loops into one: each iteration decides the next activity [needs-plan]
 - [ ] TODO-58 - create a grand plan document built from the whole backlog, which plan-next consults and a separate skill refreshes occasionally [needs-plan]
 - [ ] TODO-71 - treat a story's PR that is blocked as work to finish before new work: a failing CI check counts as unaddressed feedback, running checks keep the review round open, and a PR that conflicts with the default branch (so CI cannot run) gets the default branch merged [needs-plan]
-  - Note: from the feature 18872 analysis: 5 of 6 PRs conflicted with develop when opened, so Azure DevOps queued no build for hours. Slots into band 2 ("finish what is in flight") of the merged loop, TODO-59.
+  - Note: from the analysis of a client project's feature: 5 of 6 PRs conflicted with develop when opened, so Azure DevOps queued no build for hours. Slots into band 2 ("finish what is in flight") of the merged loop, TODO-59.
 - [x] TODO-61 - add a licence [needs-plan]
 - [ ] TODO-63 - add an icon [needs-plan]
 - [?] TODO-34 - create a skill that reviews all the work done in a session and sends feedback for improving the microfactory itself [needs-plan]
@@ -71,6 +71,6 @@
 - [ ] TODO-78 - README is not explanatory: start with a guide to the basic functionality, then one section per additional mechanism
 - [ ] TODO-79 - ARCHITECTURE is too detailed: it should focus on explaining how the skills and config files fit together, not repeat the whole logic in the skills
 - [?] TODO-80 [needs-plan] - review-code: skeptic agents try to refute each finding before it is fixed, so no finding is set aside by the agent that wrote the change
-  - Note: from checkit-learning-monorepo's docs/review (review-workflow.js, method.md step 5).
+  - Note: from a client project's docs/review (review-workflow.js, method.md step 5).
 - [?] TODO-81 [needs-plan] - review-code: reviewers report how deep they went, and a coverage critic names what the review did not look at before the findings are fixed
-  - Note: from checkit-learning-monorepo's docs/review (review-workflow.js, method.md step 6). Builds on TODO-80.
+  - Note: from a client project's docs/review (review-workflow.js, method.md step 6). Builds on TODO-80.

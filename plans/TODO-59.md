@@ -51,7 +51,7 @@ Every row, existing or future, falls into one of these bands, in this order:
 4. **Feed the human.** Row 3.
 5. **Start new work.** Rows 4–5.
 6. **Prepare future work.** *(future: refine stories, turn monitoring signals into stories)* These
-   only add questions or backlog items, so they run when nothing above has work. The feature 18872
+   only add questions or backlog items, so they run when nothing above has work. The example feature
    data below shows the factory idle about 72% of the time, which is plenty of room for them.
 
 Two rules every work type must follow:
@@ -74,7 +74,7 @@ Two rules every work type must follow:
   is implemented first. A dependency that is **implemented and in review** does not block: the story
   is built on that branch, as implementers already do (see TODO-40's note), and as TODO-54 will make
   explicit. Waiting for the merge instead would make dependent stories go through review one after
-  another. In feature 18872 that would have been six review cycles instead of one.
+  another. In the example feature that would have been six review cycles instead of one.
 - In rows 1–2, and in the future "unblock a PR" row, a PR that other PRs are stacked on goes before
   backlog order. Every day it stays open, it holds up the stories above it.
 - Planning is never blocked. `plan-next` already builds on plans in flight and branches in review.
@@ -82,17 +82,17 @@ Two rules every work type must follow:
 - A dependency that is closed without merging counts as gone, not pending. The idle line names
   stories skipped for a dependency, so a person can see the blockage.
 
-## How a single loop would have fared on feature 18872
+## How a single loop would have fared on an example feature
 
-Source: the *Whiteboard Live Collaboration: where the time went* analysis. Six stories, #21521–#21526,
-PRs 12650–12713, Ready on 19 Nov and merged on 11–13 Dec. In that run one session ran the two
+Source: an analysis of where the time went on one feature of a client project. Six stories, one PR
+each, Ready on 19 Nov and merged on 11–13 Dec. In that run one session ran the two
 skills, and the main session did merges, retargets and conflict fixes by hand.
 
 | Phase (per story) | Measured | With a single loop |
 |---|---|---|
 | Waiting to be planned | ~430 h; then each plan took 3–12 min (7 Dec) | **The one big gain, if the cause was that no planner was running.** A loop started with `start` plans as soon as stories are eligible and nothing is waiting for review: about 40 minutes for all six. The data does not say why planning began on 7 Dec. If the factory was simply set up then, nothing changes. |
 | Plan review | ~40 h; all six approved at once on 9 Dec 11:19 | No change. This is human time. Row 3 makes no difference when the reviewer approves in one batch. |
-| Waiting for implementation | 0.3–21 h; one story at a time; #21525 waited overnight (no session ran 21:24–08:37) | No change. One session still implements serially. The overnight gap was the process, not the loop. |
+| Waiting for implementation | 0.3–21 h; one story at a time; one waited overnight (no session ran 21:24–08:37) | No change. One session still implements serially. The overnight gap was the process, not the loop. |
 | Implementation | 1.8 h average | No change |
 | Waiting for review | 11–29 h; 64 of 69 comments on 10 Dec, 41 of them within two minutes | No change. Human time. `review_quiet_period` already batches the wave. |
 | Rework | ~1 h average, done 10 Dec 17:04–23:53 | Same as row 1 today with `auto_revise_implementation` on. In the log, three other stories' revisions ran first (15:18–16:48); backlog order decides that. |
@@ -106,10 +106,9 @@ average 47 hours to merge, versus 1.8 hours of implementation.
 
 The analysis also found defects that this item does not fix, but that tier 1 depends on:
 
-- **review-feedback compared local time with UTC** and missed a reviewer's reply (thread 76930,
-  45 h). Revising first is only as good as noticing the feedback. That needs fixing on its own.
+- **review-feedback compared local time with UTC** and missed a reviewer's reply (45 h). Revising first is only as good as noticing the feedback. That needs fixing on its own.
 - **A reply was read as the opposite of what it meant**: "Proceed with the follow-up" was taken as
-  "keep it deferred" (thread 77049, 19 h).
+  "keep it deferred" (19 h).
 - **E2E tests were not run before review**: five threads asked for them, and the late runs found
   four defects. That is `implement-next` step 7's business, not the loop's.
 
@@ -173,7 +172,7 @@ Alternatives considered:
 - **Make `implement-next` the merged loop by having it fall back to planning.** Planning would then
   live inside an implementation skill, so one skill would have two jobs, and future work types would
   have nowhere natural to go. Rejected.
-- **Wait for dependencies to merge** before implementing. Rejected on the 18872 evidence above:
+- **Wait for dependencies to merge** before implementing. Rejected on the example feature's evidence above:
   six review cycles one after another instead of one.
 
 ## Files to Change
@@ -200,7 +199,7 @@ Not changed: `tasks` and the backend docs, the claim protocol, `revise-story`, `
 
 - Each session holds at most one story, in `Planning` or `In Progress`. The board shows fewer
   stories mid-flight than a planner and an implementer did.
-- Planning now takes implementation iterations, so throughput per session falls slightly. In 18872
+- Planning now takes implementation iterations, so throughput per session falls slightly. In the example feature
   planning was 3–12 minutes per story, against 1.8 hours of implementation, so the cost is small.
   A team that ran two sessions should keep running two.
 - Plans are written closer to when they are implemented, so fewer go stale.
@@ -212,7 +211,7 @@ Not changed: `tasks` and the backend docs, the claim protocol, `revise-story`, `
 - Pushes per story are unchanged. Within one session, plan pushes and implementation pushes no
   longer overlap.
 - Revising first, and later unblocking first, gets PRs merged sooner. Fewer open PRs means fewer CI
-  re-runs each time one merges. In 18872, 5 of 6 PRs conflicted with develop when they were
+  re-runs each time one merges. In the example feature, 5 of 6 PRs conflicted with develop when they were
   opened, so no CI ran on them for hours. That is TODO-71's to fix.
 - Plan commits go straight to the default branch and start its pipeline. That is not new, and
   whether to skip CI for `plans/**` is up to each project (an override or its CI config).
@@ -224,7 +223,7 @@ Not changed: `tasks` and the backend docs, the claim protocol, `revise-story`, `
 - `Depends on` lines exist only in plans written after this change. Older plans fall back to backlog
   order.
 - Building on a branch in review brings the stack's costs: merges from the branch below, conflicts,
-  retargets. In 18872 a stacked story took 7 merges from below and waited 18–63 hours for the PR below
+  retargets. In the example feature a stacked story took 7 merges from below and waited 18–63 hours for the PR below
   it. The loop does not remove those costs. The "unblock a PR" work type is what would work them
   off, and putting stacked-on PRs first keeps the bottom of the stack moving.
 
@@ -236,7 +235,7 @@ Not changed: `tasks` and the backend docs, the claim protocol, `revise-story`, `
   always win. That is intended, but the report should make visible a story revised three or more
   times.
 - Revising first only works if feedback is noticed: the time-zone defect in `review-feedback` from
-  18872 has to be fixed (see above).
+  the example feature has to be fixed (see above).
 - The checkout alternates between planning (does not switch branches) and implementing (switches
   branches). That needs a checkout the factory owns, which is what the implementer already needs.
 
@@ -245,7 +244,7 @@ Not changed: `tasks` and the backend docs, the claim protocol, `revise-story`, `
 - One command, `/microfactory:start`. To scale, open more of the same session. There are no roles to
   balance.
 - Review load arrives interleaved and bounded: one plan always waiting, never more than the limits.
-  A slow reviewer shows up as idle lines, not as a growing queue. In 18872 the idle lines would have
+  A slow reviewer shows up as idle lines, not as a growing queue. In the example feature the idle lines would have
   named the plan review (40 h) and the PR reviews as the bottleneck.
 - Teams that want a burst of planning lose the dedicated planner. `/loop … /microfactory:plan-next`
   still gives them one without a `start` argument.
