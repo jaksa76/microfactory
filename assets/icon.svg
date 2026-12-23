@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Microfactory">
+  <rect width="128" height="128" rx="28" fill="#1f1e1d"/>
+  <path fill="#d97757" d="M14 108V50l33-24v24l34-24v24l33-24v82z"/>
+  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#1f1e1d" stroke-width="11" d="M30 62l17 15-17 15M63 92h33"/>
+</svg>

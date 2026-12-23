@@ -1,3 +1,5 @@
+<img src="assets/icon.svg" alt="" width="128" height="128">
+
 # Microfactory
 
 An AI coding factory that fits in a Claude Code session. A plugin that turns a task backlog into a continuous stream of planned and implemented changes: agents pull issues from a task manager, implement them, and push code — continuously. Inspired by [AI Coding Factories](https://jaksa.wordpress.com/2025/08/07/ai-coding-factories/).

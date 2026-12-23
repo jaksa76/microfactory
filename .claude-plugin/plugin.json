@@ -2,6 +2,7 @@
   "name": "microfactory",
   "description": "Turn a task backlog (Jira, GitHub Issues, Azure DevOps Boards, or a TODO.md file) into a continuous stream of planned and implemented changes. Provides skills to claim, plan, and implement issues, driven by /loop sessions.",
   "version": "3.3.0",
+  "icon": "./assets/icon.png",
   "license": "Apache-2.0",
   "author": {
     "name": "jaksa76"
