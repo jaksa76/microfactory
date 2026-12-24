@@ -1,18 +1,18 @@
 ---
 name: review-code
-description: Run one review pass over an implementation's uncommitted change — run the project's mechanical checks, hand the whole change to fresh reviewer agents (a cold review) or, for a shallow review, review it yourself with the same brief, and hand back the findings. Fixes none of them and does not decide how many passes run; implement-next's review step does both. Loaded by that step, which revise-story, implement-alternatives and fix-pipelines also follow — not for direct use.
+description: Run one review pass over an implementation's uncommitted change — run the project's mechanical checks, hand the whole change to fresh reviewer agents (a cold review) or, for a shallow review, review it yourself with the same brief, and hand back the findings. Fixes none of them and does not decide how many passes run; the calling skill's review step does both. Loaded by implement-next, revise-story, implement-alternatives and fix-pipelines when they review a change — not for direct use.
 ---
 
 # Review the code
 
-The calling skill has built and verified a change and not yet committed it. This skill runs **one review pass** over that change and hands back the findings. It fixes no finding, commits nothing, and does not decide whether another pass follows: that is the caller's (`implement-next`, *Review the code*).
+The calling skill has built and verified a change and not yet committed it. This skill runs **one review pass** over that change and hands back the findings. It fixes no finding, commits nothing, and does not decide whether another pass follows: that is the caller's (*Review the code* in the shared file `build-change.md`).
 
 The caller has read the config, claimed and read the issue (`fix-pipelines` has no issue, and supplies the evidence of the failure in its place), and supplies:
 
 - the complete issue (acceptance criteria and the attachments it downloaded included) and the answers settled in its refinement thread,
 - `plans/<KEY>.md`, or that there is none — `implement-alternatives` gives the alternative's description in its place,
 - the full diff of the change (`revise-story`: the branch's full diff against the default branch),
-- the parity table, when the change has one (`implement-next`, *Implement*),
+- the parity table, when the change has one (`build-change.md`, *Implement*),
 - which review to run: **cold**, by fresh agents, or **shallow**, by the session that wrote the change,
 - the findings of the earlier passes and what became of each, when there were any,
 - anything its own skill adds — `revise-story` adds the review feedback, and every pass checks that each item was addressed.
