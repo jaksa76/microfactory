@@ -16,7 +16,7 @@ Ask (with AskUserQuestion where options fit, free text otherwise):
 3. **Plan by default?** If yes, every issue needs an approved plan before implementation (issues labeled `skip-plan` are exempt). If no, only issues labeled `needs-plan` go through planning.
 4. **Auto-plan?** When an implementation-eligible issue has no plan, should the implementer write one for itself and treat it as approved? Default no — the implementer then works from the issue and its refinement thread, and only issues that went through planning have a plan. Independent of question 3: `needs-plan` issues still wait for an approved plan either way.
 5. **Feature branches?** If yes, implementation happens on `feature/<KEY>` branches with a pull request (issues labeled `skip-branch` are exempt). If no, work lands on the default branch (issues labeled `needs-branch` still get a branch).
-6. **Deep review?** If yes (the default), each implementation iteration hands its diff to fresh agents for a cold review before committing — a review of the whole change, then a second one that starts with the fixes — because an author reads its own diff as intended rather than as written. If no, the implementer reviews its own diff once instead, with no second review; issues labeled `needs-review` still get the cold review, and `skip-review` exempts an issue either way.
+6. **Review passes**: how many cold reviews — by fresh agents, because an author reads its own diff as intended rather than as written — each implementation gets at most before it is committed. Each pass reviews the whole change and its findings are fixed before the next; the review stops early when a pass finds nothing. Default 2. With 0, the implementer reviews its own diff once instead, and the planner its own plan; with 1 or more, each plan gets one cold review. Issues labeled `needs-review` get the cold review even at 0, and `skip-review` exempts an issue either way.
 7. **Auto-revise plans?** Only when planning is used (plan by default, or `needs-plan` issues expected). If yes, the factory picks up a plan awaiting review as soon as it has feedback it has not answered — a comment on the issue, on the plan's commit, or on a PR that changes it — revises the plan and puts it back up for review. If no (the default), a plan is revised only after a human moves the issue back to its initial status.
 8. **Auto-revise implementations?** If yes, the factory picks up a story in In Review as soon as it has review feedback it has not answered — on its PR, on a commit, or on the issue — fixes the branch and hands the story back to review. If no (the default), a story is revised only after a human moves it back to Plan Approved. This only matters for work that goes through PRs: with feature branches off, ask it only if the user expects `needs-branch` issues.
 9. **Current sprint only?** Only for `jira` and `azure-devops`; `github` and `todo` have no sprints, so skip it for them. If yes, planning and implementation take only items in the current sprint, and the rest of the backlog waits until someone adds it to a sprint. Refinement still covers the whole backlog. Default no. Which team's sprint, and on Azure DevOps which team's area paths the factory works in, is asked by `setup` in step 2.
@@ -63,7 +63,7 @@ project: MYPROJ            # Jira key | owner/repo | Azure DevOps project | path
 plan_by_default: false
 auto_plan: false
 feature_branches: false
-deep_review: true
+review_passes: 2
 auto_revise_plan: false
 auto_revise_implementation: false
 # review_quiet_period: 15m # optional: auto-revise waits until feedback has been quiet this long; absent = 15m, 0 = no wait
@@ -92,7 +92,7 @@ azure_devops_team: Microfactory     # optional: the team whose areas (and sprint
 #   in_progress: Active
 ```
 
-Include only the keys relevant to the chosen backend. If a config file already exists, show it — its `statuses:` block included — and ask before overwriting.
+Include only the keys relevant to the chosen backend. If a config file already exists, show it — its `statuses:` block included — and ask before overwriting. An older file's `deep_review` is replaced by `review_passes`: `false` becomes 0, `true` becomes 2.
 
 ## 6. Start the loop
 
