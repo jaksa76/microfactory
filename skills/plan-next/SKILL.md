@@ -13,7 +13,7 @@ Read `.microfactory/config.yaml` in the project root. If it does not exist, tell
 
 Load the `tasks` skill for all task operations below; each is one of its subcommands.
 
-**Shared files.** `read-story.md` below is in `<this skill's base directory>/../shared/` (in the plugin, not in the project's tree). Check that you can read it now, before claiming anything. If a shared file cannot be read, say so and stop; never carry on from memory.
+**Shared files.** `read-story.md`, `analyze-change.md`, `write-plan.md` and `publish-plan.md` below are in `<this skill's base directory>/../shared/` (in the plugin, not in the project's tree). Check that you can read them now, before claiming anything. If a shared file cannot be read, say so and stop; never carry on from memory.
 
 ## 2. Prepare the working tree
 
@@ -48,32 +48,11 @@ Use them to choose a design that builds on the plans in flight and the work in r
 
 ## 4. Analyze the change
 
-Before writing the plan, explore the codebase to understand what the issue touches and do the analysis the change calls for. Depending on the nature of the issue:
-
-- **UI feature** — run the relevant part of the application and take screenshots of the affected screens, then decide on the best UX/UI approach based on what already exists.
-- **Database changes** — look at the existing schema and the rationale behind it before proposing modifications, so the change stays consistent with current design.
-- **Software design changes** — when the change requires altering the application's design, evaluate the pros and cons of the candidate approaches and pick one deliberately.
-- **Architectural changes** — when the change involves significant alterations to the system's architecture (e.g. introducing 3rd party libraries, new microservices or 3rd party services) carefully research the alternatives with pros and cons of each approach before deciding on the best path forward. One should be pre-selected, but the plan reviewer should see the alternatives and be able to redirect to a different choice if necessary.
-- **The same behaviour in more than one place** — when the change implements one behaviour on several platforms, in several services or in several copies of the same logic, list its rules up front as the rows of a parity table (`../shared/build-change.md`, *Implement*), with the file and function planned for each side. The project's `CLAUDE.md`/`AGENTS.md` may name the places that must stay in step. Prose that describes the behaviour once leaves each copy to its author's assumptions.
-- **Clients already deployed** — when the change alters something other code already in use consumes (an endpoint, a message, a schema, stored data, a file format), find who consumes it: older versions of an app still installed, browser tabs left open across a deploy, other services. Say what each does with the changed behaviour and how it keeps working — or why it need not.
-- **Anything else** — do whatever additional analysis you deem necessary to plan the change well.
-
-Fold the conclusions of this analysis into the plan below (in the Summary, Risks and Parity sections as appropriate).
+Follow `analyze-change.md`.
 
 ## 5. Write the plan
 
-Write `plans/<KEY>.md` with these sections:
-
-- **Summary** — what the issue asks for
-- **Context** — current mechanisms relevant to the issue and relation to other plans. When this change builds on another story that is not merged yet — its plan in flight or its branch in review — end the section with a `**Depends on:** <KEY>, <KEY>` line naming those stories. `work-next` reads that line to implement them first
-- **Choices** — the chosen approach and any design/architecture alternatives considered with pros and cons. For an issue labelled `make-alternatives`, name the two or three approaches worth building and pre-select none: `implement-alternatives` builds each of them
-- **Files to Change** — concrete files, with functions to modify or add in each
-- **Risks / Edge Cases** — risks, edge cases, dependencies, and what clients already deployed do with the change (step 4)
-- **Parity** — only when the same behaviour lives in more than one place: the rules from step 4, one row each
-
-The plan must be executable by another agent with no context beyond the repo and the plan itself.
-
-**Check for overlaps.** Compare **Files to Change** with the files each plan in flight lists in its own **Files to Change**, and with the files each branch in review changes. For each overlap, read what the other change does in those files (its plan, or `git diff origin/<default>...<branch> -- <files>`) and make the plan build on it: describe those files as they will be once the other change lands, name that story in **Context** and on its `**Depends on:**` line, and say in **Risks** which of the two has to land first and where they will conflict. An overlap does not stop planning, and the plan never takes over the other story's work.
+Follow `write-plan.md`, with the neighbours from step 3.
 
 ## 6. Review the plan
 
@@ -81,17 +60,6 @@ Load the `review-plan` skill and follow it, with the complete issue and its sett
 
 ## 7. Publish and request review
 
-1. Commit **only** the plan file (`Add plan for <KEY>`) to the default branch, or to the branch a `plan-next` override names, and push it. Nothing else in the checkout goes into the commit, except the item itself on the `todo` backend (below).
-   - **The checkout is on that branch:** `git commit -m "Add plan for <KEY>" -- plans/<KEY>.md` commits that path alone, whatever else is staged or modified. Push; if the push is rejected, `git pull --no-rebase` and push again.
-   - **The checkout is on another branch:** commit without switching, so the checkout's branch, index and files stay as they are. Build the commit on `origin/<branch>` with a temporary index: point `GIT_INDEX_FILE` at a scratch file, then `git read-tree origin/<branch>`, `git update-index --add --cacheinfo 100644,<blob>,plans/<KEY>.md` (the blob id from `git hash-object -w plans/<KEY>.md`), `git write-tree`, `git commit-tree <tree> -p origin/<branch> -m "Add plan for <KEY>"`, and `git push origin <commit>:refs/heads/<branch>`. If the push is rejected, fetch and start again from `read-tree`. Then delete the local `plans/<KEY>.md`: the plan now lives on that branch, and an untracked copy would block a later checkout or pull of it.
-2. Comment on the issue with a link to the plan file (derive the blob URL from the git remote when it is a GitHub repo; otherwise mention the repo path `plans/<KEY>.md`), followed by the review sections `review-plan` handed back. Wherever else the plan is put up for review — a pull request an override opens for it — its description carries them too.
-3. Transition the issue to `Awaiting Plan Review`.
-
-Steps 2–3 are best effort: if they fail, warn and finish — the pushed plan is the important artifact.
-
-**On the `todo` backend, do steps 2–3 before step 1**, and commit the item with the plan. Its claim, note and status are edits to the TODO file, so they are not visible to anyone until they are pushed. The item's *block* is its line plus the indented note lines beneath it. Only that block goes into the commit; other edits to the file stay out.
-
-- **On the target branch:** if the item's block is the only local change to the TODO file, add the file to the commit (`git commit -m "Add plan for <KEY>" -- plans/<KEY>.md <todo-file>`). If the file has other local changes, leave it out and warn that the item's status is only in the checkout.
-- **On another branch:** add a second entry to the temporary index. Its content is `origin/<branch>`'s version of the TODO file with the item's block replaced by the checkout's block. Leave the checkout's TODO file as it is, because it is what the next iteration reads. A human reviews the plan and transitions the issue to its approved status — `Plan Approved`, or whatever `statuses.plan_approved` names on Jira and Azure DevOps — (or edits the plan); `implement-next` picks it up from there.
+Follow `publish-plan.md`.
 
 Handle **one issue per iteration**.

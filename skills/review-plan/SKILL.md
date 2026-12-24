@@ -81,7 +81,7 @@ The reviewer works without your context and will sometimes be wrong: a finding t
 2. Apply it to the whole plan, not only the place named: every section that describes the same thing (**Summary**, **Files to Change**, **Risks / Edge Cases**, **Parity**, the planned tests), every platform and every other place the plan builds the same behaviour.
 3. Fix the cause. The reviewer's hint fixes the one place it traced; it is a starting point, not the specification. Check the code or the design yourself before you write what it does.
 
-Edit the plan in place and keep its sections (`plan-next`, *Write the plan*). It must still stand on its own: give the reasons in the plan's own terms, never "as the review found". When **Files to Change** changed, check it for overlaps again (`plan-next`, *Write the plan*).
+Edit the plan in place and keep its sections (`../shared/write-plan.md`). It must still stand on its own: give the reasons in the plan's own terms, never "as the review found". When **Files to Change** changed, check it for overlaps again (`../shared/write-plan.md`).
 
 **A finding only a person can settle** — a product choice the issue and its thread leave open, a design that has nothing for a case, a decision outside the project — is not guessed at silently. The plan takes the default the issue, the thread or the design make most likely, says so under **Risks / Edge Cases** as a question for the plan's reviewer, and the finding is listed as open (*Hand back*).
 

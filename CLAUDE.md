@@ -39,6 +39,9 @@ skills/
   fix-pipelines/   fix the overnight pipelines whose latest run failed, or raise the failures as tasks
   shared/          steps several skills follow, as plain files (not skills)
     read-story.md    read the complete issue and resolve its refinement thread
+    analyze-change.md  explore the code and settle the design before planning or implementing
+    write-plan.md    the plan's sections, and the check for overlaps with other work
+    publish-plan.md  commit and push a plan from any checkout, and put it up for review
     build-change.md  implement, verify, review and fully test a change; hand it back uncommitted
     record-lessons.md  route what an iteration learned to CLAUDE.md, a skill or docs/LESSONS*.md
 
