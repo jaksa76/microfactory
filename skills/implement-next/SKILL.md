@@ -1,6 +1,6 @@
 ---
 name: implement-next
-description: Run one implementation iteration of the microfactory — claim the issue it is given, follow its approved plan (or, with auto_plan on, write one first and treat it as approved), implement it, run the affected tests, verify the behaviour in the UI, review the code, run the full tests, push (directly or via a feature branch + PR), and update the issue. Hands stories labelled make-alternatives to implement-alternatives, and stories sent back from review — or, with auto_revise_implementation on, stories in review with unaddressed review feedback — to revise-story. Works the issue key it is given, by work-next or a person; without one, lets work-next choose among implementation work only, so it still runs as a /loop target of its own (e.g. /loop 20m /microfactory:implement-next).
+description: Run one implementation iteration of the microfactory — claim the issue it is given, follow its approved plan (or, with auto_plan on, write one first and treat it as approved), implement it, run the affected tests, verify the behaviour in the UI, review the code, run the full tests, push (directly or via a feature branch + PR), and update the issue. Hands stories labelled make-alternatives to implement-alternatives, and stories sent back from review — or, with auto_revise_implementation on, stories in review with unaddressed review feedback — to revise-story. Works the issue key it is given, by work-next or a person; without one, lets work-next choose among implementation work only, so it still runs as a /loop target of its own (e.g. /loop 20m /microfactory:implement-next). With a key, --alternatives builds alternative implementations of that story, as the make-alternatives label does.
 ---
 
 # Implement the next issue
@@ -27,7 +27,7 @@ Then, after the pull, so that a change to the override files that was just merge
 
 - **No argument**: the `work-next` skill chooses the story — follow it restricted to the implementation rows (a story to revise first, then a new story, within `max_in_review` and the stories' dependencies). It comes back here with a key.
 - **With an issue key from a person**: `claim implementation <key>` — view that issue, assign it to yourself, verify the assignment, and transition it to `In Progress` (best effort) instead of searching. A person's key is an explicit request: it skips `work-next`'s limit checks, and a claim lost to another worker ends the iteration.
-- **With an issue key chosen by `work-next`**: claim it the way `work-next` says (its *Hand over* step). A lost claim goes back to `work-next` for its next candidate.
+- **With an issue key chosen by `work-next`**: claim it the way `work-next` handed it over. A lost claim goes back to `work-next` for its next candidate.
 
 A story can arrive here already in review: sent back by a reviewer to the status implementation starts from, or — with `auto_revise_implementation: true` — still `In Review` with unaddressed feedback that `work-next` found. Step 4 hands it to `revise-story`.
 
@@ -39,7 +39,7 @@ If the story has a `feature/<KEY>` branch but no PR, and a `**Blocked**` note in
 
 Otherwise, if the story already has a feature branch or PR, it was sent back from review: load the `revise-story` skill and follow it instead of the steps below.
 
-If the issue has a `make-alternatives` label, load the `implement-alternatives` skill and follow it instead of the steps below. It builds each alternative on its own feature branch, whatever the settings below say.
+If the issue has a `make-alternatives` label, or this run was given `--alternatives`, load the `implement-alternatives` skill and follow it instead of the steps below. It builds each alternative on its own feature branch, whatever the settings below say.
 
 Otherwise, use a feature branch when `feature_branches: true` in config **or** the issue has a `needs-branch` label; a `skip-branch` label overrides both and forces direct-to-default. When branching, create `feature/<KEY>` from the latest default branch — or, when the plan's `**Depends on:**` line names a story that is in review on a feature branch, from the latest of that branch, so the story is built on the work it needs. Its PR still targets the default branch; say in its body which story's unmerged changes it contains and that it merges after that one.
 

@@ -34,7 +34,7 @@ Go down the table and take the **first row that has a candidate**. Within a row,
 | 5 | Plan ahead | `tasks find planning` | `max_planned_ahead` | `plan-next` |
 
 **Row 1 — implementations to revise.**
-- *Sent back:* the stories `tasks find implementation` returns that already have a feature branch. List the branches once (`git ls-remote --heads origin "feature/*"`) and match `feature/<KEY>` and `feature/<KEY>-<slug>`. A human moved them back to the status implementation starts from — after a review, or after doing the `needs-human` tasks a blocked story waited for — so they are taken whether or not `review-feedback` finds anything new; `implement-next` step 4 tells a revision from a resumed blocked story.
+- *Sent back:* the stories `tasks find implementation` returns that already have a feature branch. List the branches once (`git ls-remote --heads origin "feature/*"`) and match `feature/<KEY>` and `feature/<KEY>-<slug>`. A human moved them back to the status implementation starts from — after a review, or after doing the `needs-human` tasks a blocked story waited for — so they are taken whether or not `review-feedback` finds anything new; `implement-next` tells a revision from a resumed blocked story.
 - *With feedback* (only with `auto_revise_implementation: true`; a missing key means false): list the stories in review with `tasks find implementation-review`, and check each with the `review-feedback` skill for `implementation <KEY>`. A story is a candidate when it has unaddressed feedback **and** its review round is over. A story whose round is still open is skipped, so a later iteration takes up all of its feedback at once. A story with no unaddressed feedback is left alone: its review is pending or approved, and merging is a human's call.
 
 **Row 2 — plans to revise.** The same split:
@@ -70,7 +70,7 @@ Hand the chosen candidate to its skill — `implement-next` for rows 1 and 4, `p
 - **A candidate from `tasks find planning` or `tasks find implementation`** (rows 1 and 2 sent back, rows 3, 4 and 5): `claim <planning|implementation> among <key>`. This runs the claim protocol over a fresh `find`, so an item another session took while this one was choosing is no longer a candidate, and an empty result counts as a lost race.
 - **A candidate in review with feedback** (rows 1 and 2): `tasks view <key>` first; if it is assigned or has left `In Review` / `Awaiting Plan Review`, that is a lost race. Otherwise `claim <planning|implementation> <key>`.
 
-In a restricted run, return the key to the calling skill's step 3, which claims it. Otherwise load the skill and follow it from its first step: it prepares the checkout, claims the key as above, and does the work, handing over in turn to `revise-story`, `revise-plan` or `implement-alternatives` where its own steps say so.
+In a restricted run, return the key to the calling skill, which claims it. Otherwise load the skill and follow it from its first step: it prepares the checkout, claims the key as above, and does the work, handing over in turn to `revise-story`, `revise-plan` or `implement-alternatives` where its own steps say so.
 
 If the claim is lost to another worker, come back here and take the next candidate: the next one in the same row, then the rows below. A lost race never ends the iteration with nothing done. Nothing else brings the iteration back here. Once a claim succeeds, the work belongs to the skill that claimed it, which ends the iteration.
 

@@ -29,7 +29,7 @@ Plan in the checkout as it is. It may be shared with a person, or left on a feat
 
 - **No argument**: the `work-next` skill chooses the story — follow it restricted to the planning rows (a plan to revise first, then a new plan, within `max_planned_ahead`). It comes back here with a key.
 - **With an issue key from a person**: `claim planning <key>` — view that issue, assign it to yourself, verify the assignment, and transition it to `Planning` (best effort) instead of searching. A person's key is an explicit request: it skips `work-next`'s limit checks, and a claim lost to another worker ends the iteration.
-- **With an issue key chosen by `work-next`**: claim it the way `work-next` says (its *Hand over* step). A lost claim goes back to `work-next` for its next candidate.
+- **With an issue key chosen by `work-next`**: claim it the way `work-next` handed it over. A lost claim goes back to `work-next` for its next candidate.
 
 A story can arrive here with a plan already under review: sent back to its initial status by a reviewer, or — with `auto_revise_plan: true` — still `Awaiting Plan Review` with unaddressed feedback that `work-next` found. It goes to `revise-plan` (below).
 
