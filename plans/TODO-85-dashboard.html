@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Microfactory dashboard</title>
+<meta name="claude:search" content="A monitoring dashboard for Microfactory coding sessions. Shows what waits on a person, what each worker is doing and how far along it is, where stories spend their time, a story timeline, and review findings by type. Prototype with sample data, plus live session rows. Also: factory status board, agent monitor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171615);--ink:light-dark(#1f1e1d,#f3efe9);--soft:light-dark(#625d57,#b3aca3);--line:light-dark(#e3ded7,#3a3734);--track:light-dark(#efebe5,#2b2927);--person:#d97757;--queue:light-dark(#aaa298,#777067);--work:light-dark(#23696d,#58aeb1);--band:light-dark(#fbe9e1,#3a241c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Outfit,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:26px;margin-bottom:6px}p{margin:0}
+.in{max-width:1240px;margin:auto;padding:0 20px}
+header{background:#1f1e1d;color:#f3efe9}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:14px}
+header svg{width:56px;height:56px;flex:none}h1{font-size:32px}
+header p{margin-left:auto;font-size:14px;text-align:right}
+header a{color:#f0a48b;display:inline-block;padding:5px 0}a:focus-visible{outline:2px solid var(--person);outline-offset:2px}
+.sample{font-size:14px;padding-block:12px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px}
+section{padding-block:22px}
+ul{list-style:none;margin:0;padding:0}
+.you{background:var(--band);padding:18px 20px;margin-top:22px}
+.you li{padding:7px 0;border-top:1px solid var(--person)}
+.you li:first-child{border:0}
+.row{display:flex;justify-content:space-between;gap:12px}.row>:last-child{flex:none}
+.soft{color:var(--soft);font-size:14px}
+.wk{padding:14px 0;border-top:1px solid var(--line)}
+.steps{display:flex;gap:3px;margin:8px 0 5px}
+.steps i{flex:1;height:12px;background:var(--track);overflow:hidden}
+.steps b{display:block;height:100%;background:var(--work)}
+.meta{display:flex;flex-wrap:wrap;gap:2px 18px}.use i{display:inline-block;width:60px;height:8px;background:var(--track);margin-right:7px}.use b{display:block;height:100%;background:var(--soft)}
+.name{font:600 19px/1.3 Outfit,system-ui,sans-serif}.task{font-size:15px;margin-top:3px}
+.state{color:var(--work);font-weight:600;margin-right:4px}.state.off{color:var(--soft)}
+.late .state{background:var(--person);color:#1f1e1d;padding:1px 7px}.meta{justify-content:space-between}
+.live{background:var(--work);color:var(--bg);font-size:13px;font-weight:600;padding:1px 7px}
+.late b{background:var(--person)}
+.steps .now{background:repeating-linear-gradient(135deg,var(--work) 0 4px,transparent 4px 8px)}.late .steps .now{background:repeating-linear-gradient(135deg,var(--person) 0 4px,transparent 4px 8px)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:7px 0}
+.bar .t{grid-column:1/-1;order:3;height:16px;background:var(--track)}.bar .t i{display:block;height:100%;min-width:3px}
+.person{background:var(--person)}.queue{background:var(--queue)}.work{background:var(--work)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:10px 0}
+.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.tl{display:grid;grid-template-columns:215px minmax(0,1fr) 104px;gap:12px;align-items:center;padding:4px 0;font-size:14px;line-height:1.35;border-top:1px solid var(--line)}
+.tl>:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .t{position:relative;height:14px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 33.333%)}
+.tl .t i{position:absolute;top:0;height:100%;min-width:3px}
+.tl .soft{display:block;font-size:13px}.tl .ax{display:flex}.ax{display:flex;justify-content:space-between}
+.def{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr);gap:6px 14px;align-items:center}
+.def .d{display:flex;align-items:center;gap:8px}.def .d i{height:20px;min-width:3px}
+.big{font-size:34px}
+#next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 28px}#next .wk{padding:8px 0}
+@media(max-width:960px){.two{grid-template-columns:minmax(0,1fr)}.side{order:-1}header p{margin-left:0;text-align:left}
+.tl{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.tl .t,.ax{grid-column:1/-1;order:3}}
+@media(max-width:960px){.axrow>span:empty{display:none}}
+</style></head><body>
+<header><div class="in">
+<svg viewBox="0 0 128 128" role="img" aria-label="Microfactory logo"><path fill="#d97757" d="M14 108V50l33-24v24l34-24v24l33-24v82z"/><path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#1f1e1d" stroke-width="11" d="M30 62l17 15-17 15M63 92h33"/></svg>
+<h1>Microfactory</h1>
+<p>© 2025-2026 <a href="https://codomain.io">Codomain d.o.o.</a><br><a href="https://github.com/jaksa76/microfactory">Microfactory on GitHub</a></p>
+</div></header>
+<main class="in">
+<p class="sample" id="note">Prototype. All stories, workers and figures are sample data.</p>
+<div class="two">
+<section><h2>Story timeline</h2><p class="soft">Last three days</p>
+<div class="key"><span><i class="person"></i>Waiting on a person</span><span><i class="queue"></i>Waiting on a worker</span><span><i class="work"></i>Being worked on</span></div>
+<div id="tl"></div></section>
+<div class="side"><section class="you"><h2>Needs you</h2><ul id="you"></ul></section>
+<section><h2>Up next</h2><ul id="next"></ul></section></div>
+</div>
+<div class="two">
+<section><h2>Workers</h2><p class="soft" id="util"></p><div id="workers"></div></section>
+<section><h2 id="finding"></h2><p class="soft">Median time a story spends in each stage, over the stories in the timeline, same colours</p>
+<div id="stages"></div></section>
+</div>
+<section><h2>Review findings by pass</h2><p class="soft">Last 20 stories implemented</p><br><div class="def" id="def"></div></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),H=36e5,t0=Date.now();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const dur=h=>h<1?Math.max(0,Math.round(h*60))+' min':h<48?(h<10?+h.toFixed(1):Math.round(h))+' h':Math.round(h/24)+' days';
+const ago=ms=>{const h=(Date.now()-ms)/H;return h<1/60?'just now':dur(h)+' ago'};
+const at=h=>t0-h*H;
+
+// Stages in order: name, who the story waits on, WIP limit
+const STAGES=[['Planning','work'],['Waiting for plan approval','person',3],['Waiting for a worker','queue'],['Implementing','work'],['Waiting for PR review','person',3]];
+// Sample stories: h = hours since planning began, d = hours in each finished stage
+const stories=[
+{k:'ORD-118',t:'Export orders as CSV',h:70,d:[.2,19,1.5,.8,6]},
+{k:'ORD-121',t:'Retry failed webhooks',h:66,d:[.3,22,2,1.2,9]},
+{k:'ORD-122',t:'Address autocomplete',h:58,d:[.2,15,3,.9,14]},
+{k:'ORD-124',t:'Rate-limit login attempts',h:50,d:[.25,18,1,1.4,11]},
+{k:'ORD-120',t:'Pay by bank transfer',h:47,d:[.2,16,2],flag:'Blocked: needs a payment sandbox key'},
+{k:'ORD-125',t:'Saved order filters',h:44,d:[.2,21,2.5,1.1]},
+{k:'ORD-126',t:'Merge duplicate customers',h:40,d:[.2,17,3],flag:'In progress, but its worker stopped responding'},
+{k:'ORD-127',t:'Partial refunds',h:25.1,d:[.3,20,4]},
+{k:'ORD-129',t:'Search order notes',h:24,d:[.2,19,4.4]},
+{k:'ORD-130',t:'Editable email templates',h:21,d:[.2]},
+{k:'ORD-131',t:'Bulk status update',h:6,d:[.25]},
+{k:'ORD-133',t:'Invoice numbers per country',h:.1,d:[]}];
+const IMPL=['Claim','Settle the plan','Implement','Verify','Review','Full tests','Push'],PLAN=['Claim','Analyze','Write the plan','Review the plan','Publish'];
+const samples=[
+{user:'ana',host:'studio',folder:'shop',busy:9.8,online:24,story:'ORD-127',title:'Partial refunds',skill:'implement-next',steps:IMPL,step:5,done:725,total:923,unit:'tests',startedAt:at(.8),seenAt:at(.005)},
+{user:'ana',host:'studio',folder:'shop-2',busy:7.9,online:24,story:'ORD-129',title:'Search order notes',skill:'implement-next',steps:IMPL,step:4,done:1,total:2,unit:'review passes',startedAt:at(.4),seenAt:at(.03)},
+{user:'marko',host:'laptop',folder:'shop',busy:3.1,online:6,story:'ORD-133',title:'Invoice numbers per country',skill:'plan-next',steps:PLAN,step:1,startedAt:at(.1),seenAt:at(.02)},
+{user:'ana',host:'studio',folder:'shop-3',busy:4.1,online:24,story:'Nightly pipelines',title:'',skill:'fix-pipelines',doing:'Looking for failed runs',startedAt:at(.07),seenAt:at(.02)},
+{user:'ana',host:'build-box',folder:'shop',busy:5.3,online:24,idle:'No work: 2 plans awaiting review, ORD-134 waits for ORD-127',seenAt:at(.12)},
+{user:'marko',host:'cloud-1',folder:'shop',busy:2.9,online:4.9,story:'ORD-126',title:'Merge duplicate customers',skill:'implement-next',steps:IMPL,step:2,startedAt:at(19.8),seenAt:at(19.1)}];
+const defects=[['Correctness',31,9],['Conventions',18,3],['Tests',14,5],['Simplicity',9,2],['Security',6,1],['Limits',4,2]],outcomes=['70 fixed, 9 rejected, 3 deferred','18 fixed, 3 rejected, 1 deferred'];
+const next=[['ORD-128','Customer credit notes','Ready to implement'],['ORD-132','Archive old orders','Ready to plan'],['ORD-134','Refund reasons report','Waits for ORD-127']];
+
+let live=[];
+const ms=v=>typeof v==='number'?v:Date.parse(v);
+const isLate=w=>(Date.now()-ms(w.seenAt))/H>2;
+const DOES={'plan-next':'Planning','revise-plan':'Revising a plan','implement-next':'Implementing','revise-story':'Revising','fix-pipelines':'Fixing pipelines'};
+function use(w){if(!(+w.online>0))return '';const p=Math.min(100,Math.round(100*(+w.busy||0)/w.online));
+  return `<span class="use soft" title="Busy ${p}% of the ${esc(dur(+w.online))} it was online in the last 24 hours"><i><b style="width:${p}%"></b></i>${p}% busy</span>`}
+function worker(w){
+  const late=isLate(w),state=late?'Not responding':w.idle?'Idle':DOES[w.skill]||'Working';
+  const steps=Array.isArray(w.steps)?w.steps:[],n=+w.step||0,has=+w.total>0,part=has?Math.min(100,100*(+w.done||0)/w.total):100;
+  const head=`<div class="row"><span><strong class="name">${esc([w.host,w.folder].filter(Boolean).join('/'))}</strong> <span class="soft">${esc(w.user)}</span>${w.live?' <span class="live">Live</span>':''}</span>${use(w)}</div>`;
+  const seen=`seen ${esc(ago(ms(w.seenAt)))}`;
+  if(w.idle)return `<div class="wk">${head}<p class="task"><span class="state off">${state}</span> ${esc(w.idle)}</p><p class="soft">Last ${seen}</p></div>`;
+  return `<div class="wk ${late?'late':''}">${head}<p class="task"><span class="state">${state}</span> ${esc(w.story)} ${esc(w.title)}</p>
+${steps.length?`<div class="steps" aria-hidden="true">${steps.map((s,i)=>`<i><b${i===n&&!has?' class="now"':''} style="width:${i<=n?(i<n?100:part):0}%"></b></i>`).join('')}</div>`:''}
+<div class="meta soft"><span>${steps.length?`Step ${n+1} of ${steps.length}: `:''}${esc(steps[n]||w.doing||'Working')}${has?`, ${esc(w.done)} of ${esc(w.total)} ${esc(w.unit)}`:''}</span><span>Started ${esc(ago(ms(w.startedAt)))}, ${seen}</span></div></div>`;
+}
+const sum=a=>a.reduce((x,y)=>x+y,0),median=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length?a.length%2?a[m]:(a[m-1]+a[m])/2:0};
+function draw(){
+  const el=(Date.now()-t0)/H;
+  const all=[...live,...samples],on=sum(all.map(w=>+w.online||0));
+  $('util').textContent=on?`Together busy ${Math.round(100*sum(all.map(w=>+w.busy||0))/on)}% of the time they were online in the last 24 hours`:'';
+  $('workers').innerHTML=all.map(worker).join('');
+  const waits=stories.filter(s=>s.d.length<5&&(s.flag||STAGES[s.d.length][1]==='person')).map(s=>({s,w:s.h+el-sum(s.d),why:s.flag||(s.d.length===1?'Approve the plan':'Review the PR')})).sort((a,b)=>b.w-a.w);
+  $('you').innerHTML=waits.map(x=>`<li><div class="row"><strong>${esc(x.s.k)} ${esc(x.s.t)}</strong><span>${dur(x.w)}</span></div>${esc(x.why)}</li>`).join('');
+  const med=STAGES.map((_,i)=>median(stories.filter(s=>s.d.length>i).map(s=>s.d[i]))),top=Math.max(...med),ti=med.indexOf(top);
+  $('finding').textContent=`Biggest bottleneck: ${STAGES[ti][0].toLowerCase()}, ${dur(top)}`;
+  $('stages').innerHTML=STAGES.map(([n,c,l],i)=>{const now=stories.filter(s=>s.d.length===i).length;return `<div class="bar"><span>${n}</span><span class="t"><i class="${c}" style="width:${100*med[i]/top}%"></i></span><span><strong>${dur(med[i])}</strong> <span class="soft">${now}${l?' of '+l:''} now</span></span></div>`}).join('');
+  $('tl').innerHTML=stories.map(s=>{const done=s.d.length===5,d=done?s.d:[...s.d,s.h+el-sum(s.d)];let x=72-s.h-el;
+    const segs=d.map((v,i)=>{const f=s.flag&&i===d.length-1,r=`<i class="${f?'person':STAGES[i][1]}" title="${f?esc(s.flag):STAGES[i][0]}: ${dur(v)}" style="left:${100*x/72}%;width:${100*v/72}%"></i>`;x+=v;return r}).join('');
+    return `<div class="tl"><span title="${esc(s.t)}"><strong>${esc(s.k)}</strong> ${esc(s.t)}</span><span class="t" role="img" aria-label="${d.map((v,i)=>STAGES[i][0]+' '+dur(v)).join(', ')}">${segs}</span><span class="soft">${done?'Done in '+dur(sum(d)):(s.flag?(s.flag.startsWith('Blocked')?'Blocked':'Worker lost'):d.length===2?'Plan approval':d.length===5?'PR review':STAGES[d.length-1][0])}</span></div>`}).join('')
+    +'<div class="tl axrow"><span></span><span class="ax soft"><span>3 days ago</span><span>2 days</span><span>1 day</span><span>Now</span></span><span></span></div>';
+}
+const tot=p=>sum(defects.map(d=>d[p])),mx=Math.max(...defects.map(d=>d[1]));
+$('def').innerHTML='<span></span>'+[1,2].map(p=>`<div><span class="big">${tot(p)}</span> in pass ${p}<br><span class="soft">${outcomes[p-1]}</span></div>`).join('')+defects.map(d=>`<span>${d[0]}</span>`+[1,2].map(p=>`<span class="d"><i class="work" style="width:${80*d[p]/mx}%"></i>${d[p]}</span>`).join('')).join('');
+$('next').innerHTML=next.map(n=>`<li class="wk"><strong>${n[0]} ${n[1]}</strong><br><span class="soft">${n[2]}</span></li>`).join('');
+draw();setInterval(draw,30000);
+(async()=>{try{
+  const db=await window.claude?.use?.('db');if(!db)return;
+  db.collection('sessions').onSnapshot(s=>{live=s.docs.map(d=>({...d.data(),live:true})).filter(w=>w.seenAt);
+    $('note').textContent=live.length?'Prototype. Rows marked Live come from a real session; everything else is sample data.':'Prototype. All stories, workers and figures are sample data.';draw()},e=>console.warn(e));
+}catch(e){console.warn(e)}})();
+}</script></body></html>
