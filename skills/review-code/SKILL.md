@@ -1,13 +1,13 @@
 ---
 name: review-code
-description: Review an implementation's uncommitted change before it is committed — run the project's mechanical checks, hand the whole change to fresh reviewer agents (the cold review, on by default; with deep_review off or a skip-review label the implementer reviews it once itself), fix the findings as broken rules, run one second cold review that starts with the fixes, and hand back every finding with what became of it for the PR description. Loaded by implement-next, revise-story and implement-alternatives at their review step — not for direct use.
+description: Review an implementation's uncommitted change before it is committed — run the project's mechanical checks, hand the whole change to fresh reviewer agents (the cold review, on by default; with deep_review off or a skip-review label the implementer reviews it once itself), fix the findings as broken rules, run one second cold review that starts with the fixes, and hand back every finding with what became of it for the PR description. Loaded by implement-next, revise-story, implement-alternatives and fix-pipelines at their review step — not for direct use.
 ---
 
 # Review the code
 
 The calling skill has built and verified a change and not yet committed it. This skill reviews that change and fixes what the review finds, so nothing reaches the commit unreviewed. It commits nothing: the caller commits once this skill hands back.
 
-The caller has read the config, claimed and read the issue, and supplies:
+The caller has read the config, claimed and read the issue (`fix-pipelines` has no issue, and supplies the evidence of the failure in its place), and supplies:
 
 - the complete issue (acceptance criteria and the attachments it downloaded included) and the answers settled in its refinement thread,
 - `plans/<KEY>.md`, or that there is none — `implement-alternatives` gives the alternative's description in its place,
@@ -113,7 +113,7 @@ This is what `revise-story` does with a written rule cited in human feedback (*A
   - **Feature-branch mode:** file each as a task with `tasks create`, its body naming this story, the rule, where it is broken and the scenario. The project gates changes on people, and a person triages the backlog the way they review the PR.
   - **Direct mode:** fix it in place, as part of this change and the same way as any finding. The project gates on automation, not on people, and a fix nobody has to schedule is the one that happens. A problem too large to fix within this iteration is filed as a task instead.
 
-  Where the project does not let the factory create work items (its `CLAUDE.md`/`AGENTS.md` or an override says so), a problem that would be filed is fixed in place if it fits this iteration, and otherwise left and listed. An override can choose either way for either mode.
+  Where the project does not let the factory create work items (its `CLAUDE.md`/`AGENTS.md` or an override says so), a problem that would be filed is fixed in place if it fits this iteration, and otherwise left and listed. `fix-pipelines` creates none and always leaves and lists. An override can choose either way for either mode.
 
 Update any documentation the change invalidates. Then run the project's tests; they must pass.
 

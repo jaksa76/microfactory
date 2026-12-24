@@ -48,6 +48,8 @@ The finder skills look over the project and report ranked improvement candidates
 
 `/microfactory:find-improvements` runs all four, merges and ranks what they found, shows you the list, and creates the ones you pick as tasks in your backend — so the factory has work to do. Nothing is created until you choose. They are read-only, so you decide which findings become backlog items.
 
+`/microfactory:fix-pipelines` checks your overnight pipelines (e2e tests, Sonar, performance tests) and fixes the ones that failed, pushing to the default branch or opening a PR as `feature_branches` says. It finds the pipelines from your repo and its documentation, and does nothing if there are none or it cannot read their results. `/microfactory:fix-pipelines --tasks` raises a task per failed pipeline instead of fixing it. It is not part of the loop yet: run it yourself, from one session at a time.
+
 One session does everything — planning, implementing and revising. Start more sessions the same way to scale out; the claim protocol keeps them from taking the same work (except on the TODO.md backend, which is single-user). When the loop has nothing to do, its report says what it is waiting for: plans to approve, PRs to review, a WIP limit.
 
 You can also run a single iteration by invoking a skill directly, optionally for a specific issue:

@@ -44,7 +44,7 @@
 - [x] TODO-82 - review every plan with fresh agents before it is put up for human review (review-plan, loaded by plan-next and revise-plan)
   - Note: plans reviewed by developers' agents drew 8–9 comments each (claims about the code, unchecked framework behaviour, broken tests and page objects, dropped test cases, testing rules, duplicated code, design details).
 - [ ] TODO-33 - create a "start-refining" skill that starts the refine-story loop, interval from a `refine_interval` config key (default 1h)
-- [ ] TODO-50 - add a skill to scan the CI pipelines and fix any bugs
+- [x] TODO-50 - add a skill to scan the CI pipelines and fix any bugs
 - [ ] TODO-54 - add a `needs-stacked-branch` label so a story is implemented on a branch stacked on another story's open PR instead of on the default branch
 - [x] TODO-59 - merge the loops into one: each iteration decides the next activity [needs-plan]
 - [ ] TODO-58 - create a grand plan document built from the whole backlog, which plan-next consults and a separate skill refreshes occasionally [needs-plan]
