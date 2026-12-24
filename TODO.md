@@ -43,30 +43,13 @@
   - should make feature branches regardless of project setup
 - [x] TODO-82 - review every plan with fresh agents before it is put up for human review (review-plan, loaded by plan-next and revise-plan)
   - Note: plans reviewed by developers' agents drew 8–9 comments each (claims about the code, unchecked framework behaviour, broken tests and page objects, dropped test cases, testing rules, duplicated code, design details).
-- [ ] TODO-33 - create a "start-refining" skill that starts the refine-story loop, interval from a `refine_interval` config key (default 1h)
 - [x] TODO-50 - add a skill to scan the CI pipelines and fix any bugs
-- [ ] TODO-54 - add a `needs-stacked-branch` label so a story is implemented on a branch stacked on another story's open PR instead of on the default branch
 - [x] TODO-59 - merge the loops into one: each iteration decides the next activity [needs-plan]
 - [ ] TODO-58 - create a grand plan document built from the whole backlog, which plan-next consults and a separate skill refreshes occasionally [needs-plan]
 - [ ] TODO-71 - treat a story's PR that is blocked as work to finish before new work: a failing CI check counts as unaddressed feedback, running checks keep the review round open, and a PR that conflicts with the default branch (so CI cannot run) gets the default branch merged [needs-plan]
   - Note: from the analysis of a client project's feature: 5 of 6 PRs conflicted with develop when opened, so Azure DevOps queued no build for hours. Slots into band 2 ("finish what is in flight") of the merged loop, TODO-59.
-- [x] TODO-61 - add a licence [needs-plan]
-- [x] TODO-63 - add an icon [needs-plan]
-- [?] TODO-34 - create a skill that reviews all the work done in a session and sends feedback for improving the microfactory itself [needs-plan]
-  - Note: Needs somewhere to send them (e.g. gihub issues of microfactory project)
-- [ ] TODO-35 - run the microfactory feedback skill when an implementation iteration finds no work
-  - Note: needs a guard so a long idle stretch does not send the same feedback every interval.
-- [ ] TODO-32 - create a "start-improving" skill that starts the find-improvements loop, interval from an `improve_interval` config key (default 24h)
-  - Note: find-improvements currently blocks on user approval before creating tasks (step 5), so the skill must say how an unattended sweep behaves — e.g. a cap on tasks created per sweep, or creating nothing and reporting instead.
-- [ ] TODO-60 - create a skill that monitors production and turns what it finds into stories [needs-plan]
-  - Note: Settle how a project tells it where its signals live; how it avoids filing the same problem twice (search existing items for a fingerprint); thresholds, so noise does not flood the backlog; whether a severe incident gets a priority or label that puts it first; and how it runs unattended (its own /loop or a branch of the merged loop, TODO-59).
-- [ ] TODO-36 - add a looping mechanism for when running in copilot
-- [ ] TODO-37 - add a looping mechanism for when running in codex
-- [ ] TODO-38 - generic fallback when subagents are unavailable
 - [ ] TODO-72 - [needs-plan] review-code: use Claude's code-review skill when it is available
-- [ ] TODO-74 - implement-alternatives refers to internal steps of implement-next
-- [ ] TODO-75 - revise-story references internal sections of implement-next
-- [ ] TODO-76 - [needs-plan] identify steps common to several skills and consider extracting them into their own skills
+- [p] TODO-76 - [needs-plan] identify steps common to several skills and consider extracting them into their own skills
 - [ ] TODO-77 - [needs-plan] add refactoring steps in the process
 - [ ] TODO-78 - README is not explanatory: start with a guide to the basic functionality, then one section per additional mechanism
 - [ ] TODO-79 - ARCHITECTURE is too detailed: it should focus on explaining how the skills and config files fit together, not repeat the whole logic in the skills
@@ -74,3 +57,18 @@
   - Note: from a client project's docs/review (review-workflow.js, method.md step 5).
 - [?] TODO-81 [needs-plan] - review-code: reviewers report how deep they went, and a coverage critic names what the review did not look at before the findings are fixed
   - Note: from a client project's docs/review (review-workflow.js, method.md step 6). Builds on TODO-80.
+- [x] TODO-61 - add a licence [needs-plan]
+- [x] TODO-63 - add an icon [needs-plan]
+- [?] TODO-34 - create a skill that reviews all the work done in a session and sends feedback for improving the microfactory itself [needs-plan]
+  - Note: Needs somewhere to send them (e.g. gihub issues of microfactory project)
+- [ ] TODO-33 - create a "start-refining" skill that starts the refine-story loop, interval from a `refine_interval` config key (default 1h)
+- [ ] TODO-35 - run the microfactory feedback skill when an implementation iteration finds no work
+  - Note: needs a guard so a long idle stretch does not send the same feedback every interval.
+- [ ] TODO-32 - create a "start-improving" skill that starts the find-improvements loop, interval from an `improve_interval` config key (default 24h)
+  - Note: find-improvements currently blocks on user approval before creating tasks (step 5), so the skill must say how an unattended sweep behaves — e.g. a cap on tasks created per sweep, or creating nothing and reporting instead.
+- [ ] TODO-60 - create a skill that monitors production and turns what it finds into stories [needs-plan]
+  - Note: Settle how a project tells it where its signals live; how it avoids filing the same problem twice (search existing items for a fingerprint); thresholds, so noise does not flood the backlog; whether a severe incident gets a priority or label that puts it first; and how it runs unattended (its own /loop or a branch of the merged loop, TODO-59).
+- [ ] TODO-54 - add a `needs-stacked-branch` label so a story is implemented on a branch stacked on another story's open PR instead of on the default branch
+- [ ] TODO-36 - add a looping mechanism for when running in copilot
+- [ ] TODO-37 - add a looping mechanism for when running in codex
+- [ ] TODO-38 - generic fallback when subagents are unavailable
