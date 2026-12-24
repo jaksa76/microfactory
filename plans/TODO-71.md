@@ -1,0 +1,171 @@
+# TODO-71: unblock a story's PR that conflicts with the default branch
+
+## Summary
+
+A PR in review starts to conflict when something else is merged. It then gets no CI and cannot be merged,
+and today the factory notices only if a person sends the story back or comments on it.
+
+The loop finds such PRs and resolves their conflicts before it starts new work:
+
+- **Always on.** It does not depend on `auto_revise_implementation`: resolving a conflict answers no review
+  comment and needs no reviewer's judgement.
+- **Only the conflict.** With that setting off, review comments on the PR stay untouched, and stay
+  unaddressed.
+
+This story also fixes a defect in `review-feedback` that these merges would trigger all the time: a merge
+of the default branch makes earlier review comments look addressed.
+
+**Depends on TODO-83**, which defines how a conflict is detected and resolved. TODO-84 (failing CI) builds on
+this story.
+
+## Context
+
+- `work-next` row 1 takes stories sent back and, with `auto_revise_implementation: true`, stories in review
+  with unaddressed feedback. Its *Adding a work type* puts unblocking a PR in band 2, "finish what is in
+  flight", which is rows 1–2.
+- `revise-story` already checks out a story's branches, merges the default branch into one that conflicts,
+  pushes and returns the story to In Review.
+- **The defect.** `review-feedback` counts feedback as unaddressed when it is newer than "the latest commit
+  on the branch". A merge of the default branch is such a commit, and it answers nothing. Feedback left
+  before it is lost. GitHub's "Update branch" button causes this today.
+- **A second way to lose feedback.** Feedback also counts as addressed when it is older than the factory's
+  last reply in the same PR or issue. A comment like "conflict resolved" would therefore hide every open
+  comment on that PR.
+
+**Depends on:** TODO-83
+
+## Choices
+
+**Where the work is done.** Chosen: `revise-story`, told to handle the conflict only.
+
+| Alternative | Why not |
+|---|---|
+| A new `resolve-conflicts` skill | It would repeat `revise-story`'s claim, checkout, merge, push and hand-back, and leave out one step. |
+| Treat a conflict as feedback in `review-feedback` | It would then follow `auto_revise_implementation`. A conflict also has no author, no time and no review round. |
+
+**How a conflict is found.** Chosen: `git merge-tree` on the fetched branches, then one call to the host for
+the branches that conflict. Asking the host about every PR costs a call per story per iteration, and
+GitHub answers `UNKNOWN` until it has worked the result out.
+
+**Setting.** None. A project that wants this off can say so in a `work-next` override.
+
+## Design
+
+### Finding candidates (`work-next`, row 1)
+
+A third kind of candidate, **Conflicting**, whatever `auto_revise_implementation` says. For each story in
+`tasks find implementation-review` that has feature branches in row 1's branch list:
+
+1. Check each branch against `origin/<default>` as `implement-next`'s *Check for conflicts* describes.
+2. For a branch that conflicts, check that it has an **open** PR against the default branch. This matters: a
+   squash-merged branch that was not deleted also reports conflicts, and so does an alternative whose PR
+   was closed.
+
+A story with at least one such PR is a candidate, except when:
+
+- `auto_revise_implementation` is on and the story has unaddressed feedback whose review round is still
+  open. Once the round ends, one revision handles the feedback and the conflict in one push.
+- **On the `todo` backend**, its last note is a `**Blocked**` one. `[>]` means both In Progress and In
+  Review there, so a blocked story would otherwise be picked again in every iteration. On the other
+  backends it is In Progress, and `find` does not return it.
+
+The order within the row does not change: a story that others depend on goes first, then backlog order.
+
+The row needs no limit. A story is a candidate only while it conflicts, so it gets at most one push for
+each conflicting change to the default branch.
+
+### Handing over
+
+`work-next` claims the story like one in review with feedback: `view` it first, treat an assigned story or
+one that left `In Review` as a lost race, then `claim implementation <key>`. It hands the story over
+marked **conflict only**, unless `auto_revise_implementation` is on and the story has unaddressed feedback.
+In that case it is a normal revision, which resolves the conflict too.
+
+`implement-next` step 4 passes the mark on to `revise-story`.
+
+### Resolving it (`revise-story`, conflict only)
+
+- Step 2: merge the default branch into each conflicting branch with an open PR. Do not gather feedback.
+  "If you cannot tell why the story was sent back" does not apply.
+- Step 3: skip it. The tests and any further review follow *Check for conflicts*.
+- Step 4: push the merge, post **no comment** on the PR or the issue, and return the story to `In Review`.
+  The merge commit is the record. Leave the PR description alone, unless *Check for conflicts* calls for a
+  line in it.
+- If the branch no longer conflicts once the story is claimed, or the push is rejected because a person
+  resolved it meanwhile, discard the local merge and return the story to `In Review`.
+- If the conflict cannot be resolved, abort the merge, push nothing for that branch, and leave the story In
+  Progress with a `**Blocked**` note.
+- Skip `implement-next` step 10 unless something durable was learned, as usual.
+
+A story **a person sent back** whose only problem is a conflict also has a clear reason now: resolve it
+instead of asking why it came back.
+
+### The `review-feedback` fix
+
+- **The last change to the work** leaves out merges. For a branch:
+  `git log -1 --first-parent --no-merges --format=%cI origin/<default>..origin/<branch>`.
+  `--no-merges` drops the merge commit. `--first-parent` drops the commits that came in with a merge of
+  another story's branch.
+- For an issue comment, take the latest such commit across the story's branches.
+- **A `**Blocked**` note is not a reply.** It reports a state and answers no feedback.
+- `revise-story` therefore commits fixes separately, never inside the merge commit. TODO-83 already
+  requires that of the resolution.
+
+## Files to Change
+
+- **`skills/review-feedback/SKILL.md`**, *What counts*: the fix above, with its reason in one sentence. Do this
+  first, in its own commit: it is correct without the rest.
+- **`skills/work-next/SKILL.md`**
+  - `description`: mention PRs that conflict.
+  - Step 3: the row 1 cell, the *Row 1* section, and row 4's "without the stories of row 1" (still
+    correct; check it).
+  - Step 4: the second bullet covers "a candidate in review with feedback **or a conflict**", and the
+    conflict-only mark.
+  - *Adding a work type*: "keeping PRs mergeable" is no longer a future row.
+- **`skills/implement-next/SKILL.md`**: the `description`; step 3's paragraph on stories that arrive already in
+  review; step 4 passes the mark on.
+- **`skills/revise-story/SKILL.md`**: the `description`, the introduction ("was sent back" is no longer always
+  true), and steps 2–4 as above.
+- **`docs/ARCHITECTURE.md`**: the `revise-story`, `review-feedback` and *The loop* sections, including the table
+  and "unblocking PRs" in *Adding a work type*.
+- **`README.md`**: in *Workflow* item 5, say that the factory resolves conflicts on PRs in review by itself.
+- **`skills/customize/SKILL.md`**: no change expected; it reads step titles from the skills.
+
+Not changed: `tasks`, the backend docs and the claim protocol. No new config setting.
+
+## Verification
+
+Use a scratch GitHub repository with the `todo` backend and `feature_branches: true`, running
+`claude -p "/microfactory:work-next"`:
+
+| Case | Expect |
+|---|---|
+| Setting off; a PR conflicts and has an unanswered comment | the conflict is resolved, nothing is posted, the story is In Review, and `review-feedback` still reports the comment as unaddressed |
+| Setting on; same PR, round over | one revision: the merge, the fix, a reply, one push |
+| Setting on; round still open | skipped; the next row is taken |
+| A PR in review with no conflict | not a candidate |
+| A squash-merged PR whose branch was not deleted | not a candidate |
+| `make-alternatives` story: one PR closed, one conflicting | only the open one is updated |
+| A conflict that cannot be resolved | a `**Blocked**` note; the next iteration does not pick the story again |
+| "Update branch" pressed on GitHub after a comment | the comment still counts as unaddressed |
+
+Test the claim path (assign, verify, transition) with one GitHub Issues story, since `todo` has no
+assignees. Azure Repos needs a client project; report it as not verified if none is available.
+
+Then read each changed file end to end.
+
+## Risks / Edge Cases
+
+- **Changed behaviour on upgrade.** Projects with `auto_revise_implementation` off will see the factory push
+  merge commits to PRs in review. Say so in the release notes.
+- **Approvals may be dismissed** where the host does that on a push. The PR could not be merged anyway.
+- **Every merge can make other PRs conflict again.** With many open PRs this costs iterations and CI runs.
+  `max_in_review` bounds it. Resolving only real conflicts keeps it as low as it can be.
+- **A person working on the same branch.** The push is never forced. A rejected push is handled as above.
+- **"Update with rebase" on GitHub** rewrites commit dates, so earlier comments still look addressed after
+  it. This is a known limit, and not caused by this story.
+- **Overlap with TODO-76**, which touches the same skills. Either can land first. `revise-story` will then
+  follow a shared file instead of naming `implement-next`'s steps, and the conflict-only mark is part of
+  `work-next`'s contract with the skill it hands over to.
+- **Not included: stacked branches.** Bringing a branch up to date after the PR below it merges belongs with
+  TODO-54. Such a branch is handled here only when it conflicts with the default branch.
