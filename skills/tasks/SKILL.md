@@ -54,7 +54,7 @@ One contract, four backends. This file defines the **subcommands** and the rules
 | plan-review | either | in the `Awaiting Plan Review` status |
 | implementation-review | either | in the `In Review` status |
 
-An item tagged `needs-human` is never eligible for planning or implementation, whatever the table says: it is work an agent cannot do (a credential to provide, infrastructure to build), filed by the factory when it met it (`review-code`). A person does it and closes it.
+An item tagged `needs-human` is never eligible for planning or implementation, whatever the table says: it is work an agent cannot do (a credential to provide, infrastructure to build), filed by the factory when it met it (`implement-next`, *Fix the findings*). A person does it and closes it.
 
 "Tagged" is a label, tag, or inline `[tag]` marker, whichever the backend has; each backend doc states the exact query.
 
