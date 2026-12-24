@@ -25,7 +25,7 @@ the one it was written on (copilot and codex support are already in the backlog)
 - **`.microfactory/feedback.md` in the target project** is the skill's memory. `analyse` appends to it;
   `send` updates it. Every finding carries a status — `drafted`, `sent <url>` or `declined` — and
   entries are **never removed**. That is the repeat guard: both subcommands read the file first and
-  skip anything already in it (the same "read the destination first" rule `implement-next` step 10 and
+  skip anything already in it (the same "read the destination first" rule `record-lessons.md` and
   `refine-story`'s marker apply), and a `declined` finding is not offered again. Its header carries
   two bookkeeping lines — `Analysed through: <commit sha>` and `Last sent: <date>` — which the gates
   below read. The file is local-only: the skill appends it to `.git/info/exclude` (never
@@ -101,7 +101,7 @@ tell what a finding was observed *on* and weigh it:
 | Agent | the agent product and version, and the model(s) used for the main session and for subagents such as the reviewer — whatever the agent can report about itself |
 | Environment | operating-system family and shell family; whether subagents were available; whether the work ran interactively or headless / in a loop, and the loop intervals |
 | Backend | which backend, and the version of its CLI (`acli`, `gh` or `az`) |
-| Configuration | `plan_by_default`, `auto_plan`, `feature_branches`, `deep_review` |
+| Configuration | `plan_by_default`, `auto_plan`, `feature_branches`, `review_passes` |
 | Volume | the number of stories done, iterations by mode, the evidence window as a length of time |
 | Per-mode averages | duration, tokens, phase shares, test runs, review findings raised/acted on/rejected, plan corrections, claim races, backend command failures, story-size buckets, time awaiting plan review |
 | Data quality | which rung of the fallback ladder each number came from |
@@ -128,7 +128,7 @@ It is one of:
   wrong.
 
 and it is a **pattern** (at least two iterations or issues) or a **single severe failure** that stopped
-work. A one-off ("this plan was wrong") is recorded nowhere — the bar `implement-next` step 10 sets.
+work. A one-off ("this plan was wrong") is recorded nowhere — the bar `record-lessons.md` sets.
 Capped at five per analysis, ranked by measured cost. Each finding has: **Title**, **Where** (skill and
 step, backend doc, or setting), **Evidence** (the measurement or observed behaviour, project-neutral,
 with its `n`), **Proposed change** (concrete enough to become a plan), **Severity**.

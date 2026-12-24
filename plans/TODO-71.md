@@ -56,7 +56,7 @@ GitHub answers `UNKNOWN` until it has worked the result out.
 A third kind of candidate, **Conflicting**, whatever `auto_revise_implementation` says. For each story in
 `tasks find implementation-review` that has feature branches in row 1's branch list:
 
-1. Check each branch against `origin/<default>` as `implement-next`'s *Check for conflicts* describes.
+1. Check each branch against `origin/<default>` as `check-conflicts.md` (TODO-83) describes, without merging.
 2. For a branch that conflicts, check that it has an **open** PR against the default branch. This matters: a
    squash-merged branch that was not deleted also reports conflicts, and so does an alternative whose PR
    was closed.
@@ -81,21 +81,22 @@ one that left `In Review` as a lost race, then `claim implementation <key>`. It 
 marked **conflict only**, unless `auto_revise_implementation` is on and the story has unaddressed feedback.
 In that case it is a normal revision, which resolves the conflict too.
 
-`implement-next` step 4 passes the mark on to `revise-story`.
+`implement-next` passes the mark on to `revise-story`, in its step 4. The mark is part of what `work-next`
+hands over, so neither skill refers to the other's steps.
 
 ### Resolving it (`revise-story`, conflict only)
 
 - Step 2: merge the default branch into each conflicting branch with an open PR. Do not gather feedback.
   "If you cannot tell why the story was sent back" does not apply.
-- Step 3: skip it. The tests and any further review follow *Check for conflicts*.
+- Step 3: skip it. The tests and any further review follow `check-conflicts.md`.
 - Step 4: push the merge, post **no comment** on the PR or the issue, and return the story to `In Review`.
-  The merge commit is the record. Leave the PR description alone, unless *Check for conflicts* calls for a
+  The merge commit is the record. Leave the PR description alone, unless `check-conflicts.md` calls for a
   line in it.
 - If the branch no longer conflicts once the story is claimed, or the push is rejected because a person
   resolved it meanwhile, discard the local merge and return the story to `In Review`.
 - If the conflict cannot be resolved, abort the merge, push nothing for that branch, and leave the story In
-  Progress with a `**Blocked**` note.
-- Skip `implement-next` step 10 unless something durable was learned, as usual.
+  Progress with the `**Blocked**` note (`build-change.md`, *Hand back*).
+- `record-lessons.md` applies as usual: a merge that went as expected records nothing.
 
 A story **a person sent back** whose only problem is a conflict also has a clear reason now: resolve it
 instead of asking why it came back.
@@ -117,6 +118,7 @@ instead of asking why it came back.
   first, in its own commit: it is correct without the rest.
 - **`skills/work-next/SKILL.md`**
   - `description`: mention PRs that conflict.
+  - Step 1: a **Shared files** paragraph for `check-conflicts.md`, in the wording the other skills use.
   - Step 3: the row 1 cell, the *Row 1* section, and row 4's "without the stories of row 1" (still
     correct; check it).
   - Step 4: the second bullet covers "a candidate in review with feedback **or a conflict**", and the
@@ -126,10 +128,12 @@ instead of asking why it came back.
   review; step 4 passes the mark on.
 - **`skills/revise-story/SKILL.md`**: the `description`, the introduction ("was sent back" is no longer always
   true), and steps 2–4 as above.
+- **`skills/shared/check-conflicts.md`**: `work-next` uses its check but not its merge. Say in the contract that
+  the check alone changes nothing, and name `work-next` as a reader of it.
 - **`docs/ARCHITECTURE.md`**: the `revise-story`, `review-feedback` and *The loop* sections, including the table
   and "unblocking PRs" in *Adding a work type*.
 - **`README.md`**: in *Workflow* item 5, say that the factory resolves conflicts on PRs in review by itself.
-- **`skills/customize/SKILL.md`**: no change expected; it reads step titles from the skills.
+- **`skills/customize/SKILL.md`**: no change. It reads step titles from the skills and the shared files.
 
 Not changed: `tasks`, the backend docs and the claim protocol. No new config setting.
 
@@ -164,8 +168,5 @@ Then read each changed file end to end.
 - **A person working on the same branch.** The push is never forced. A rejected push is handled as above.
 - **"Update with rebase" on GitHub** rewrites commit dates, so earlier comments still look addressed after
   it. This is a known limit, and not caused by this story.
-- **Overlap with TODO-76**, which touches the same skills. Either can land first. `revise-story` will then
-  follow a shared file instead of naming `implement-next`'s steps, and the conflict-only mark is part of
-  `work-next`'s contract with the skill it hands over to.
 - **Not included: stacked branches.** Bringing a branch up to date after the PR below it merges belongs with
   TODO-54. Such a branch is handled here only when it conflicts with the default branch.

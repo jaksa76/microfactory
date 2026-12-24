@@ -99,7 +99,7 @@ Step 3 decides per cause, before changing anything:
 | The default branch, already fixed there | Merge the default branch. This is the one case besides a conflict where it is merged. |
 | Unrelated to the change and not reproducible here | Re-run it once (`gh run rerun <run-id> --failed`, `az repos pr policy queue --id <n> --evaluation-id <id>`) and comment on the PR: `**Check re-run**: <check> at <sha>`, with the reason. |
 | The same, but that comment already names this check and commit | It is not a flake. Find the cause, or go to the next row. |
-| Outside the factory's reach (a credential, a service, a log that cannot be read and a failure that cannot be reproduced) | File a `needs-human` task as `implement-next`'s *Fix the findings* says, and block the story. |
+| Outside the factory's reach (a credential, a service, a log that cannot be read and a failure that cannot be reproduced) | File a `needs-human` task as `build-change.md`'s *Fix the findings* says, and block the story. |
 
 If a check was only re-run, there is nothing to push. The story returns to `In Review`, and the running
 check keeps its round open.
@@ -177,8 +177,7 @@ Then read each changed file end to end.
   once the default branch is green, when the check counts again.
 - **More calls to the host.** One per open PR in review in each iteration, plus one per failing check.
   `max_in_review` bounds it.
-- **Overlap with TODO-76, TODO-80 and TODO-81.** TODO-76 touches the same skills, and either can land first.
-  The other two change the review steps, which this story only uses.
+- **Overlap with TODO-80 and TODO-81.** They change the review steps, which this story only uses.
 - **Questions for the reviewer**, with the default the implementer takes:
   1. Is two hours right for ignoring a running check? Default: yes, fixed, with no setting.
   2. Are two attempts right before a person is asked? Default: yes.

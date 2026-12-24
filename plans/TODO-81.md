@@ -16,7 +16,7 @@ This item adds two things:
    - **not checked**: what it could not check, and why;
    - **ran**: builds and tests it ran, with their results;
    - **rules read**: already asked for today.
-2. **A coverage critic.** After the first review's reviewers report, one fresh agent reads the
+2. **A coverage critic.** After the first pass's reviewers report, one fresh agent reads the
    change and those reports. It names the gaps that could hide a defect, for example:
    - a changed file or behaviour no reviewer covered;
    - a reader or caller nobody traced;
@@ -35,10 +35,13 @@ Two rules go with it:
 ## Context
 
 - `skills/review-code/SKILL.md`:
-  - *The form of a finding* (in *Run the first review*) asks only for the convention files read.
+  - *The form of a finding* (in *Run the review*) asks only for the convention files read.
   - *Wait for the findings* makes all findings arrive before the commit.
-  - *Run the second review* starts with the fixes and has no third pass.
-  - *Hand back* has two sections: **Open review findings** and **Review findings not fixed**.
+  - It runs one pass. Every pass is the same review of the whole change.
+- `skills/shared/build-change.md`, *Review the code*, owns the loop. *Run the passes* runs up to `review_passes`
+  passes (2 by default) and stops at a clean one. *Review sections* defines what goes in the PR: **Open review
+  findings**, the parity table and **Review findings not fixed**. `implement-next`, `revise-story`,
+  `implement-alternatives` and `fix-pipelines` all take the sections from there.
 - **Depends on TODO-80.** That item adds *Verify the findings* (skeptics) after *Wait for the
   findings*. The coverage step goes between the two, so that findings from the gap reviewer are
   verified like every other finding.
@@ -53,13 +56,16 @@ Two rules go with it:
 
 ## Choices
 
-**The critic runs in the first review only.** The gaps it raises get reviewed, and their findings
-are fixed. The second review then checks those fixes like any others, so they don't go unreviewed.
-A critic in the second review would raise findings that no later pass could check, and the second
-review's job is the fixes, not new ground.
+**The critic runs in the first pass only.** The gaps it raises get reviewed, and their findings are
+fixed. The next pass then checks those fixes like any others, unless `review_passes` is 1. A critic in
+the last pass would raise findings that no later pass could check. Running it once also keeps the cost
+fixed, whatever `review_passes` says.
 
-The second review still reports depth. It also follows the rule that a reviewer with no report is
-re-run.
+A later pass still reports depth, and a reviewer with no report is re-run there too. It is also given what
+the earlier passes could not check, so it can try again.
+
+**A clean pass is one that was also covered.** The loop stops at a pass that finds nothing. For the first pass
+that now means nothing from its reviewers and nothing from the gap reviewer.
 
 **Gaps go to one more reviewer, not to the implementer.** The monorepo has the driver check the gaps
 itself. Here that would be the implementer looking at the places nobody looked, which is exactly
@@ -93,9 +99,9 @@ separate agent".
 2. Coverage critic. Skeptics (TODO-80) may already start on the reviewers' findings while it runs.
 3. Gap reviewer.
 4. Skeptics on the gap reviewer's findings.
-5. Fix.
+5. Hand back.
 
-Everything is still in before the fix step starts.
+Everything is still in before the pass hands back.
 
 **A project's own coverage pass counts.** If the project's review already ran an independent critic
 over its reviewers' depth reports, this step uses its gaps and does not run a critic again. The gap
@@ -114,35 +120,39 @@ Alternatives considered:
 
 | File | Change |
 |---|---|
-| `skills/review-code/SKILL.md` | *The form of a finding*; a new step *Check the coverage* between *Wait for the findings* and *Verify the findings* (TODO-80); *Run the mechanical checks*; *Run the second review*; *Hand back*; the frontmatter `description` |
-| `skills/implement-next/SKILL.md` | *Commit, push, and update the issue*: the PR description and the direct-mode commit message carry the **Not checked** section with the other review sections |
-| `skills/revise-story/SKILL.md` | Its commit step brings the PR description's review sections up to date; add **Not checked** to what it brings |
-| `skills/implement-alternatives/SKILL.md` | Its PR body, if it lists the review sections by name; check first |
-| `docs/ARCHITECTURE.md` | The review paragraphs (around lines 124–134): the depth reports, the critic in the first pass only, and the Not checked section |
+| `skills/review-code/SKILL.md` | *The form of a finding*; a new step *Check the coverage* between *Wait for the findings* and *Verify the findings* (TODO-80); *Run the mechanical checks*; *Hand back*; the list of what the caller supplies; the frontmatter `description` |
+| `skills/shared/build-change.md` | *Run the passes*: tell `review-code` which pass this is, and give it what earlier passes could not check. *Review sections*: the **Not checked** section |
+| `docs/ARCHITECTURE.md` | The paragraphs on `review-code` and the review loop: the depth reports, the critic in the first pass only, and the Not checked section |
+
+Not changed: `implement-next`, `revise-story`, `implement-alternatives` and `fix-pipelines`. They take the review
+sections from `build-change.md` as a whole and do not list them.
 
 Details for `skills/review-code/SKILL.md`:
 
 1. ***The form of a finding*.** Besides findings, each reviewer reports checked, not checked (and
    why), ran (with results) and rules read. Say why: these show how deep the review went, and a
    reviewer that leaves them thin is treated as a gap.
-2. **New step *Check the coverage*** (first review only, cold review on). It covers:
-   - a reviewer with no report is re-run once, then reviewed by the implementer, and the report
-     says so;
+2. **New step *Check the coverage*.** It covers:
+   - on every cold pass: a reviewer with no report is re-run once, then reviewed by the implementer, and
+     the report says so;
+   - on the first cold pass only: the critic and the gap reviewer, as in *Choices*;
    - the critic's brief, which comes from the skill: the same inputs plus every reviewer's depth
      report and finding titles;
    - what counts as a gap, including a reviewer with no findings and no depth (few files read,
      nothing traced, no table for parity, no numbers for limits);
    - "none is a fine answer";
-   - the gap reviewer, as in *Choices*;
    - high effort;
    - a project's own coverage pass counts;
-   - skeptics may start early, and everything is in before fixing.
+   - skeptics may start early, and everything is in before the pass hands back.
 3. ***Run the mechanical checks*.** Checks that couldn't run also go into **Not checked**.
-4. ***Run the second review*.** Its reviewers report depth too, and a reviewer with no report is
-   re-run. No critic.
-5. ***Hand back*.** Add **Not checked** after **Review findings not fixed**, each entry with what
-   and why. Leave the heading out when it would be empty.
-6. **Frontmatter `description`.** Mention the coverage critic.
+4. ***Hand back*.** Add what was not checked, each entry with what and why.
+5. **Frontmatter `description`.** Mention the coverage critic.
+
+Details for `skills/shared/build-change.md`:
+
+1. ***Review sections*.** Add **Not checked** after **Review findings not fixed**. It holds what is still unchecked
+   after the last pass. The present rule leaves the heading out when it is empty.
+2. ***Run the passes*.** The two inputs above, and the meaning of a clean first pass.
 
 ## Risks / Edge Cases
 
@@ -155,9 +165,10 @@ Details for `skills/review-code/SKILL.md`:
 - **Not checked filling up with noise.** Only what the gap reviewer and the mechanical checks
   couldn't do goes there, not every gap the critic named.
 - **Optional with the cold review.** Like TODO-80, the step is skipped when the cold review is off.
-  Re-read `review-code` end to end for sentences that assume the critic ran.
-- **Callers that list review sections by name.** A missed one drops **Not checked** silently. To
-  find them, grep for `Review findings not fixed`.
+  Re-read `review-code` and `build-change.md` end to end for sentences that assume the critic ran.
+- **A place that lists review sections by name** would drop **Not checked** silently. Today only
+  `build-change.md` does. Grep for `Review findings not fixed`
+  again before finishing.
 - **The client project:**
   - its reviewers already return the depth fields, so its reports fit unchanged;
   - its subagent path gets a critic it doesn't have today;
@@ -167,7 +178,7 @@ Details for `skills/review-code/SKILL.md`:
 
 There is no automated suite (CLAUDE.md). To verify:
 
-- **Read-through.** Follow `review-code` with the cold review on and off, and with a project review
+- **Read-through.** Follow `build-change.md` and `review-code` with the cold review on and off, and with a project review
   that has its own critic. Check that the critic runs once (first pass, on, no project critic), and
   that **Not checked** reaches the PR description and the direct-mode commit message.
 - **Todo backend end to end.** In a scratch repo, add an item whose change touches a file that a
