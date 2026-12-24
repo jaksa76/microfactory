@@ -13,6 +13,8 @@ Read `.microfactory/config.yaml` in the project root. If it does not exist, tell
 
 Load the `tasks` skill for all task operations below; each is one of its subcommands.
 
+**Shared files.** `read-story.md` below is in `<this skill's base directory>/../shared/` (in the plugin, not in the project's tree). Check that you can read it now, before claiming anything. If a shared file cannot be read, say so and stop; never carry on from memory.
+
 ## 2. Prepare the working tree
 
 Plan in the checkout as it is. It may be shared with a person, or left on a feature branch by the last implementation, so it may have uncommitted changes or be on another branch. Neither stops planning. Planning never stashes, resets or switches branches, and never commits anything but the plan.
@@ -21,7 +23,7 @@ Plan in the checkout as it is. It may be shared with a person, or left on a feat
 - If the checkout is not on the default branch, or has uncommitted changes, warn: name the branch and the changed files. The code you explore then includes work that is not on the default branch, but the plan still describes a change to the default branch. Do not build on that work as if it were there. Where it matters, read the default branch's version of a file (`git show origin/<default>:<path>`), and say in the plan's **Risks / Edge Cases** which branch and uncommitted changes it was written next to.
 - Then, after the pull, so that a change to the override files that was just merged applies to this iteration, read the project's overrides.
 
-**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/plan-next.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## plan-next` section (the heading matched ignoring case and backticks), and `plan-next.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, when it would stop the run to wait for a person (this skill runs unattended; asking in an issue comment does not stop it), or when it would weaken what no override changes here: the claim protocol (the `tasks` skill), that planning implements nothing and commits nothing but the plan, that the plan is reviewed before it is published (`review-plan`), keeping the state of work only in the task backend, and never writing a secret anywhere.
+**Project overrides.** Read `.microfactory/overrides/general.md` and `.microfactory/overrides/plan-next.md` from the project root: the project's own instructions for this skill. A missing file means none; never create one. What applies is `general.md`'s text before its first `##` heading or under `## all`, its `## plan-next` section (the heading matched ignoring case and backticks), and `plan-next.md`: on a conflict the later of these wins, and all of them win over this skill's steps. An override names a step by its title, ignoring the number; one that names no step applies throughout. The steps of the shared files this skill follows count as its own steps. Ignore an override, and say so once in your output (`Ignored override (<file>): <why>`), when it names a step this skill does not have, when it would stop the run to wait for a person (this skill runs unattended; asking in an issue comment does not stop it), or when it would weaken what no override changes here: the claim protocol (the `tasks` skill), that planning implements nothing and commits nothing but the plan, that the plan is reviewed before it is published (`review-plan`), keeping the state of work only in the task backend, and never writing a secret anywhere.
 
 ## 3. Claim an issue
 
@@ -31,9 +33,7 @@ Plan in the checkout as it is. It may be shared with a person, or left on a feat
 
 A story can arrive here with a plan already under review: sent back to its initial status by a reviewer, or — with `auto_revise_plan: true` — still `Awaiting Plan Review` with unaddressed feedback that `work-next` found. It goes to `revise-plan` (below).
 
-**Read the complete issue** the claim returned (the `tasks` skill's *The complete item*), not just its title and description. Acceptance criteria and the project's other content fields are requirements, as binding as the description. Look at the parent when the issue leans on it for context. Download the attachments that bear on the change — mockups, screenshots, specs — into a temporary directory outside the checkout and look at them. They never go into the repository, so the plan says what in them matters.
-
-**Then read the issue's comments** with the `tasks` skill's `comments`. Refinement happens in the thread, not in the issue body — `refine-story` posts questions there and the product owner answers beneath them, so the thread is part of the specification. See *Reading a refinement thread* at the end of this skill.
+**Read the story.** Follow `read-story.md`: the complete issue, then its thread.
 
 **Get context.** A story planned as if it were the last can pick a design the next story has to undo, or duplicate one already planned. Read four kinds of neighbour:
 
@@ -95,19 +95,3 @@ Steps 2–3 are best effort: if they fail, warn and finish — the pushed plan i
 - **On another branch:** add a second entry to the temporary index. Its content is `origin/<branch>`'s version of the TODO file with the item's block replaced by the checkout's block. Leave the checkout's TODO file as it is, because it is what the next iteration reads. A human reviews the plan and transitions the issue to its approved status — `Plan Approved`, or whatever `statuses.plan_approved` names on Jira and Azure DevOps — (or edits the plan); `implement-next` picks it up from there.
 
 Handle **one issue per iteration**.
-
-## Reading a refinement thread
-
-`refine-story` never edits the issue — it only comments — so an issue whose body still reads as vague may already have been settled in its thread. Its comment opens with the marker line `**Refinement questions**` and closes with a `_Posted by microfactory refine-story…_` footer. Everything between the two is what was asked; everything after the footer is somebody's reply. Rely on the marker rather than on comment authorship — the todo backend records no authors, and on a shared project a reply may come from any account.
-
-Resolve the thread like this:
-
-- **An answer wins.** Replies are terse (`1: yes`, `2: b`) and refer to questions by number. Where free text contradicts the options that were offered, follow the free text — the human is right.
-- **An unanswered question takes the default stated in the question.** Silence was declared a safe answer when it was asked.
-- **A "Taken as given" line nobody corrected stands** as a statement about the product.
-- **A deferred review finding is a requirement.** A comment opening with the marker line `**Deferred review finding**` was left by another story's review (`../shared/build-change.md`, *Fix the findings*): a problem that story handed to this one. Plan and build its fix as part of this story — unless the PR the note names was closed without merging, in which case the change it came from never landed and the note is void. A merged PR, or one still in review, counts: building the fix early costs less than losing it.
-- **Ignore other factory comments** — plan links, blocked notes, PR URLs, and any `**Iteration note**` comments left in older threads before iterations began writing what they learned into the project's own files. They are not requirements; where one disagrees with the thread's answers, the answers win.
-
-Nothing removes the `needs-refinement` tag automatically; a human does that when the answers satisfy them. Its presence on a claimed issue is not a reason to stop.
-
-Write the settled answers into the plan's **Summary**, so the plan stands on its own and `implement-next` does not have to re-derive them.
