@@ -51,7 +51,7 @@ Three cases, in this order:
 2. **No plan and `auto_plan: true`** — write one now: follow `analyze-change.md`, then `write-plan.md`, to produce `plans/<KEY>.md`. Treat that plan as **approved** and carry straight on to the implementation — do not stop for review and do not transition the issue to `Awaiting Plan Review`.
 3. **No plan and `auto_plan` off** — implement without a plan file. The complete issue and its resolved refinement thread are the specification. Still follow `analyze-change.md` and carry the conclusions into the implementation: what is dropped here is the document and its self-approval, never the thinking.
 
-A missing `auto_plan` key means **false** — planning happens through `plan-next`, with a human approving the plan, unless a project asks for it here.
+A missing `auto_plan` key means **false** — planning happens through `plan-next`, with a human approving the plan, unless a project asks for it here: a plan written and approved by the same agent gives nobody a chance to redirect it.
 
 If the plan is stale — for example, relevant files have been changed and don't match the plan — update the plan before continuing with the implementation.
 

@@ -30,7 +30,7 @@ The `make-alternatives` label means feature branches, whatever `feature_branches
 
 1. Create `feature/<KEY>-<slug>`.
 2. Follow `build-change.md` with this alternative as the plan. Its review passes get the alternative's description in place of the plan. Branches share nothing: an alternative is built as if the others did not exist.
-3. Commit, push the branch, and open a PR against the default branch titled `[<KEY>] <summary> (alternative: <slug>)`. Its body references the issue, says what this alternative does differently and what it costs, carries the review sections (`build-change.md`, *Review sections*; post its deferred review findings as *Hand back* there says), and links the sibling PRs (edit the earlier PRs' bodies once the last one is open).
+3. Commit, push the branch, and open a PR against the default branch titled `[<KEY>] <summary> (alternative: <slug>)`. Its body references the issue, says what this alternative does differently and what it costs, carries the review sections (`build-change.md`, *Review sections*; post its deferred review findings as *Hand back* there says), and links the sibling PRs (edit the earlier PRs' bodies once the last one is open). Do not look for conflicts with the default branch before pushing: most of these PRs are closed without merging.
 
 If one alternative cannot be completed (its tests cannot be made to pass, or its review finds something that blocks it), push its branch without a PR, and say in the issue comment what blocked it and which `needs-human` tasks it waits for. The others still go to review. If none can be completed, the story is blocked: comment the `**Blocked**` note (`build-change.md`, *Hand back*), leave the story In Progress and assigned, and check out the default branch again.
 

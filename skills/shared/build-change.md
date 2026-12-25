@@ -19,7 +19,7 @@ Do not commit yet — the two steps below are part of the same change, and one i
 
 ## Verify the behaviour
 
-Confirm what you built actually works, beyond its tests.
+Confirm what you built actually works, beyond its tests. This comes before the review, because it fixes code the review should see.
 
 Skip this when the change has no UI surface. Otherwise run the affected part of the application, take screenshots of the functionality this issue implemented, and fix defects in **that** functionality: missing empty, loading or error states, broken layout, obvious accessibility problems.
 

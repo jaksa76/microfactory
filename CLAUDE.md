@@ -7,8 +7,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This project is a Claude Code **skills plugin** — pure markdown, no scripts. The previous bash + Docker implementation and the original hub-based design were removed from `main`; they are kept on the `legacy` branch, under `legacy/`.
 
-See `docs/ARCHITECTURE.md` for the full design.
-
 
 ## Repository layout
 
@@ -59,6 +57,7 @@ docs/LESSONS.md    judgements awaiting a human decision (see skills/shared/recor
 - Workflow skills (`work-next`, `plan-next`, `implement-next`) stay backend-agnostic: they delegate all task operations to the `tasks` skill's subcommands.
 - Project overrides (`.microfactory/overrides/`) are a mechanism each skill carries, not a skill: a skill that reads them has a **Project overrides** paragraph naming the files, the skills whose overrides it applies to shared and borrowed steps, and what no override can change in it. `customize` finds the skills that read overrides by that paragraph, so a new skill that reads them needs one in the same shape.
 - Keep frontmatter `description` fields precise — they are how the model decides to load a skill.
+- Before changing a skill, a shared file or a config setting, read `docs/ARCHITECTURE.md` to see what else it affects. Update it when the change alters how the skills fit together; what a single skill does belongs in the skill.
 - Before changing a skill or adding a config setting, read `docs/LESSONS.md` — it holds judgements earlier iterations reached but had no mandate to act on, and may already record why the change you are about to make is contentious.
 - Making something optional invalidates every sentence that assumed it, and those sentences rarely name it — grep finds none of them. Re-read each affected file end to end after adding a setting.
 
