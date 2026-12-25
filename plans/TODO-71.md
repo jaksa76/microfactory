@@ -56,7 +56,10 @@ GitHub answers `UNKNOWN` until it has worked the result out.
 A third kind of candidate, **Conflicting**, whatever `auto_revise_implementation` says. For each story in
 `tasks find implementation-review` that has feature branches in row 1's branch list:
 
-1. Check each branch against `origin/<default>` as `check-conflicts.md` (TODO-83) describes, without merging.
+1. Check each `origin/<branch>` against `origin/<default>` as `check-conflicts.md` (TODO-83) describes,
+   without checking the branch out or merging. On Git older than 2.38, which lacks
+   `git merge-tree --write-tree`, ask the host whether the PR conflicts instead of trying a merge: the
+   checkout must not change here. An answer of "not known yet" counts as no conflict in this iteration.
 2. For a branch that conflicts, check that it has an **open** PR against the default branch. This matters: a
    squash-merged branch that was not deleted also reports conflicts, and so does an alternative whose PR
    was closed.
@@ -88,7 +91,10 @@ hands over, so neither skill refers to the other's steps.
 
 - Step 2: merge the default branch into each conflicting branch with an open PR. Do not gather feedback.
   "If you cannot tell why the story was sent back" does not apply.
-- Step 3: skip it. The tests and any further review follow `check-conflicts.md`.
+- Step 3: skip it. Any further review follows `check-conflicts.md`.
+- **Do not run the whole test suite.** Build, and run only the tests that cover the files that conflicted.
+  The PR's CI runs the full suite on the push, which it could not do while the PR conflicted. A revision
+  that also handles feedback still runs the full tests.
 - Step 4: push the merge, post **no comment** on the PR or the issue, and return the story to `In Review`.
   The merge commit is the record. Leave the PR description alone, unless `check-conflicts.md` calls for a
   line in it.
@@ -96,6 +102,9 @@ hands over, so neither skill refers to the other's steps.
   resolved it meanwhile, discard the local merge and return the story to `In Review`.
 - If the conflict cannot be resolved, abort the merge, push nothing for that branch, and leave the story In
   Progress with the `**Blocked**` note (`build-change.md`, *Hand back*).
+- With several branches (alternatives), one that cannot be resolved does not stop the others: resolve and
+  push those first. The story still stays In Progress, so the loop does not retry it in every iteration.
+  The `**Blocked**` note also lists the PRs that are ready to review.
 - `record-lessons.md` applies as usual: a merge that went as expected records nothing.
 
 A story **a person sent back** whose only problem is a conflict also has a clear reason now: resolve it
@@ -129,7 +138,11 @@ instead of asking why it came back.
 - **`skills/revise-story/SKILL.md`**: the `description`, the introduction ("was sent back" is no longer always
   true), and steps 2–4 as above.
 - **`skills/shared/check-conflicts.md`**: `work-next` uses its check but not its merge. Say in the contract that
-  the check alone changes nothing, and name `work-next` as a reader of it.
+  the check alone changes nothing, and name `work-next` as a reader of it. Let the check take the branch to
+  compare, `HEAD` by default, and say that a caller that must not change the checkout asks the host instead
+  of using the trial merge for older Git. In its test step, make the
+  exception for a conflict-only run: the build and the tests that cover the conflicting files, not the full
+  suite.
 - **`docs/ARCHITECTURE.md`**: the `revise-story`, `review-feedback` and *The loop* sections, including the table
   and "unblocking PRs" in *Adding a work type*.
 - **`README.md`**: in *Workflow* item 5, say that the factory resolves conflicts on PRs in review by itself.
@@ -145,11 +158,14 @@ Use a scratch GitHub repository with the `todo` backend and `feature_branches: t
 | Case | Expect |
 |---|---|
 | Setting off; a PR conflicts and has an unanswered comment | the conflict is resolved, nothing is posted, the story is In Review, and `review-feedback` still reports the comment as unaddressed |
-| Setting on; same PR, round over | one revision: the merge, the fix, a reply, one push |
+| The same run's tests | the build and the tests for the conflicting files, not the full suite |
+| Setting on; same PR, round over | one revision: the merge, the fix, the full tests, a reply, one push |
 | Setting on; round still open | skipped; the next row is taken |
 | A PR in review with no conflict | not a candidate |
 | A squash-merged PR whose branch was not deleted | not a candidate |
 | `make-alternatives` story: one PR closed, one conflicting | only the open one is updated |
+| `make-alternatives` story: two PRs conflict, one cannot be resolved | the other is pushed; the story stays In Progress with a `**Blocked**` note that lists the PRs ready to review |
+| `work-next` looks for conflicting PRs | the checkout and its current branch do not change |
 | A conflict that cannot be resolved | a `**Blocked**` note; the next iteration does not pick the story again |
 | "Update branch" pressed on GitHub after a comment | the comment still counts as unaddressed |
 
@@ -162,6 +178,8 @@ Then read each changed file end to end.
 
 - **Changed behaviour on upgrade.** Projects with `auto_revise_implementation` off will see the factory push
   merge commits to PRs in review. Say so in the release notes.
+- **A merge can break something outside the conflicting files.** A conflict-only run does not see it; the
+  PR's CI does. In a project whose PRs have no CI, nothing runs the full suite before the merge.
 - **Approvals may be dismissed** where the host does that on a push. The PR could not be merged anyway.
 - **Every merge can make other PRs conflict again.** With many open PRs this costs iterations and CI runs.
   `max_in_review` bounds it. Resolving only real conflicts keeps it as low as it can be.

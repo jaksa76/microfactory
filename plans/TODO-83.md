@@ -6,8 +6,8 @@ A PR that conflicts with the default branch gets no CI: Azure DevOps queues no b
 does not run `pull_request` workflows. In a client project's feature, 5 of 6 PRs conflicted when they were
 opened, and waited hours before anyone noticed.
 
-Before pushing a branch for a PR, the factory checks it against the latest default branch. If it
-conflicts, the factory merges the default branch in, resolves the conflicts and runs the tests again.
+Before `implement-next` or `revise-story` pushes a branch for a PR, it checks it against the latest default branch. If it
+conflicts, the skill merges the default branch in, resolves the conflicts and runs the tests again.
 If it does not, nothing changes: no merge, and no extra test run.
 
 This is the first of three stories split from the original TODO-71:
@@ -21,8 +21,7 @@ This is the first of three stories split from the original TODO-71:
 - `implement-next` step 2 pulls the default branch when the iteration starts, and step 4 branches from it.
   Building the change (step 6) can take hours, and step 7 then pushes without looking at the
   default branch again.
-- `implement-alternatives` step 3 has the same gap for each alternative, and a longer wait, since it
-  builds them one after another.
+- `implement-alternatives` step 3 has the same gap, but stays as it is (see *Files to Change*).
 - `revise-story` step 2 merges the default branch when a branch conflicts, but only at the start. The
   revision itself can take long enough for a new conflict.
 - TODO-67 settled that the default branch is merged into a story's branch **only when it conflicts**,
@@ -47,18 +46,20 @@ No `Depends on` line: this story builds on nothing unmerged.
 
 ## Design
 
-A new shared file, `skills/shared/check-conflicts.md`, because three skills need it. It is separate from
+A new shared file, `skills/shared/check-conflicts.md`, because two skills need it, and
+TODO-71 adds a third. It is separate from
 `build-change.md`, which never commits. Its contract:
 
 - **You need:** a story's branch with everything committed, and the review passes left.
 - **You hand back:** a branch that can be pushed, with a merge commit when it had conflicts, or what blocks it.
 - **Never here:** push, claim, or change the story's status.
 - **Overrides:** `implement-next`'s apply; the calling skill's own win.
-- Followed by `implement-next`, `revise-story` and `implement-alternatives`.
+- Followed by `implement-next` and `revise-story`.
 
 Its one step, *Check for conflicts*, says:
 
-1. It applies before every push of a branch that has, or is about to get, a PR. Direct mode skips it.
+1. The calling skill follows it before it pushes a branch that has, or is about to get, a PR. Direct mode
+   skips it.
 2. `git fetch origin`, then `git merge-tree --write-tree origin/<default> HEAD`. This changes neither the
    checkout nor the branch.
    - Exit code 0: no conflict. Done.
@@ -96,10 +97,6 @@ and the change on the other side.
 - **`skills/implement-next/SKILL.md`**
   - **Shared files**: add `check-conflicts.md`.
   - Step 7, *Feature-branch mode* item 1: follow `check-conflicts.md`, then push the feature branch.
-- **`skills/implement-alternatives/SKILL.md`**
-  - **Shared files** and the sentence on whose overrides apply: add `check-conflicts.md`.
-  - Step 3, item 3: follow it after the commit and before the push. An alternative whose conflict cannot be
-    resolved is treated as one that cannot be completed.
 - **`skills/revise-story/SKILL.md`**
   - **Shared files** and the sentence on whose overrides apply: add `check-conflicts.md`.
   - Step 2: follow it, replacing the `git merge-tree` command given there. Keep the merge at the start, since
@@ -111,8 +108,13 @@ and the change on the other side.
   `implement-next` description, and one in the `revise-story` paragraph.
 - **`README.md`**: no change. The workflow a person sees is the same.
 
-Not changed: `fix-pipelines`. It branches from a freshly pulled default branch for one small fix at a
-time, so the gap is short.
+Not changed:
+
+- `implement-alternatives`. Most of its PRs are closed without merging, so resolving their conflicts before
+  the push is mostly wasted work. An alternative that conflicts opens without CI, and a later iteration
+  resolves it (TODO-71).
+- `fix-pipelines`. It branches from a freshly pulled default branch for one small fix at a time, so the gap
+  is short.
 
 ## Verification
 
@@ -126,6 +128,7 @@ There is no automated suite. Use a scratch GitHub repository with the `todo` bac
 | A conflicting commit lands during the implementation | one merge commit with only the resolution, a second full test run, and a PR that shows as mergeable with its workflow running |
 | A conflict where the two changes contradict each other | a `**Blocked**` note, no PR, the branch pushed without a half-finished merge |
 | `feature_branches: false` | no check |
+| A `make-alternatives` story | no check; the PRs open even when they conflict |
 
 To land a commit mid-run, have a test script in the scratch repository push it from a second clone.
 
