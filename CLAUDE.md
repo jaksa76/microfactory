@@ -58,11 +58,16 @@ docs/LESSONS.md    judgements awaiting a human decision (see skills/shared/recor
 - The claim protocol (assign → wait → verify → retry) is what makes concurrent sessions safe. Any change to the `tasks` skill or a backend doc must preserve it.
 - Workflow skills (`work-next`, `plan-next`, `implement-next`) stay backend-agnostic: they delegate all task operations to the `tasks` skill's subcommands.
 - Project overrides (`.microfactory/overrides/`) are a mechanism each skill carries, not a skill: a skill that reads them has a **Project overrides** paragraph naming the files, the skills whose overrides it applies to shared and borrowed steps, and what no override can change in it. `customize` finds the skills that read overrides by that paragraph, so a new skill that reads them needs one in the same shape.
-- A skill never refers to another skill's steps, by number or by title. It loads the whole skill, or it follows a file in `skills/shared/`.
-- A shared file has at least two callers. It opens with its contract (what the caller supplies, what it hands back, whose overrides apply), and it never claims, pushes code or changes a story's status (`publish-plan.md` pushes the plan and puts it up for review, because that is its job).
 - Keep frontmatter `description` fields precise — they are how the model decides to load a skill.
 - Before changing a skill or adding a config setting, read `docs/LESSONS.md` — it holds judgements earlier iterations reached but had no mandate to act on, and may already record why the change you are about to make is contentious.
 - Making something optional invalidates every sentence that assumed it, and those sentences rarely name it — grep finds none of them. Re-read each affected file end to end after adding a setting.
+
+## Writing skills
+
+- **Never reference a part of another skill**, by number or by title. Load the whole skill, with arguments when it should behave differently; put steps that several skills follow in a file in `skills/shared/`; or simply duplicate them. A little duplication is better than a reference into another skill.
+- A shared file has at least two callers. It opens with its contract (what the caller supplies, what it hands back, whose overrides apply), and it never claims, pushes code or changes a story's status (`publish-plan.md` pushes the plan and puts it up for review, because that is its job).
+- **Assume the agent that runs the skill is smarter than you.** Say what to achieve, why, and when to stop, and leave the how to the agent. No hand-holding: no command sequences, case tables or retry rules for what it can work out itself. Be exact only where sessions or skills must agree, such as the claim protocol or a marker another skill reads.
+- **Readability and clear intent matter more than completeness.** Don't cover every case. Add a rule when a real run shows it is needed; users can tune the rest with overrides.
 
 ## Testing
 
