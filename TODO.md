@@ -56,7 +56,7 @@
   - Note: from a client project's docs/review (review-workflow.js, method.md step 5).
 - [?] TODO-81 [needs-plan] - review-code: reviewers report how deep they went, and a coverage critic names what the review did not look at before the findings are fixed
   - Note: from a client project's docs/review (review-workflow.js, method.md step 6). Builds on TODO-80.
-- [ ] TODO-78 - README is not explanatory: start with a guide to the basic functionality, then one section per additional mechanism
+- [x] TODO-78 - README is not explanatory: start with a guide to the basic functionality, then one section per additional mechanism
 - [ ] TODO-79 - ARCHITECTURE is too detailed: it should focus on explaining how the skills and config files fit together, not repeat the whole logic in the skills
 - [?] TODO-85 - add a dashboard for monitoring what microfactory instances are doing [needs-plan]
 - [ ] TODO-58 - create a grand plan document built from the whole backlog, which plan-next consults and a separate skill refreshes occasionally [needs-plan]

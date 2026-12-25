@@ -17,14 +17,12 @@ Ask (with AskUserQuestion where options fit, free text otherwise):
 4. **Auto-plan?** When an implementation-eligible issue has no plan, should the implementer write one for itself and treat it as approved? Default no — the implementer then works from the issue and its refinement thread, and only issues that went through planning have a plan. Independent of question 3: `needs-plan` issues still wait for an approved plan either way.
 5. **Feature branches?** If yes, implementation happens on `feature/<KEY>` branches with a pull request (issues labeled `skip-branch` are exempt). If no, work lands on the default branch (issues labeled `needs-branch` still get a branch).
 6. **Review passes**: how many cold reviews — by fresh agents, because an author reads its own diff as intended rather than as written — each implementation gets at most before it is committed. Each pass reviews the whole change and its findings are fixed before the next; the review stops early when a pass finds nothing. Default 2. With 0, the implementer reviews its own diff once instead, and the planner its own plan; with 1 or more, each plan gets one cold review. Issues labeled `needs-review` get the cold review even at 0, and `skip-review` exempts an issue either way.
-7. **Auto-revise plans?** Only when planning is used (plan by default, or `needs-plan` issues expected). If yes, the factory picks up a plan awaiting review as soon as it has feedback it has not answered — a comment on the issue, on the plan's commit, or on a PR that changes it — revises the plan and puts it back up for review. If no (the default), a plan is revised only after a human moves the issue back to its initial status.
-8. **Auto-revise implementations?** If yes, the factory picks up a story in In Review as soon as it has review feedback it has not answered — on its PR, on a commit, or on the issue — fixes the branch and hands the story back to review. If no (the default), review comments are addressed only after a human moves the story back to Plan Approved. Either way, the factory fixes a PR in review that conflicts with the default branch or fails CI. This only matters for work that goes through PRs: with feature branches off, ask it only if the user expects `needs-branch` issues.
-9. **Current sprint only?** Only for `jira` and `azure-devops`; `github` and `todo` have no sprints, so skip it for them. If yes, planning and implementation take only items in the current sprint, and the rest of the backlog waits until someone adds it to a sprint. Refinement still covers the whole backlog. Default no. Which team's sprint, and on Azure DevOps which team's area paths the factory works in, is asked by `setup` in step 2.
-10. **Order by**: only for `jira` and `azure-devops`. `rank` (the default) is the backlog's drag-and-drop order. `priority` uses the priority field, highest first, with rank breaking ties.
-11. **WIP limits**: how much work may wait on people before the factory stops taking more. Both default to no limit (leave the key out).
+7. **Current sprint only?** Only for `jira` and `azure-devops`; `github` and `todo` have no sprints, so skip it for them. If yes, planning and implementation take only items in the current sprint, and the rest of the backlog waits until someone adds it to a sprint. Refinement still covers the whole backlog. Default no. Which team's sprint, and on Azure DevOps which team's area paths the factory works in, is asked by `setup` in step 2.
+8. **Order by**: only for `jira` and `azure-devops`. `rank` (the default) is the backlog's drag-and-drop order. `priority` uses the priority field, highest first, with rank breaking ties.
+9. **WIP limits**: how much work may wait on people before the factory stops taking more. Both default to no limit (leave the key commented out).
    - `max_planned_ahead` — only when planning is used (question 3, or `needs-plan` issues expected): the factory plans no new story while this many plans await review or implementation. Waiting plans go stale as the default branch moves.
-   - `max_in_review` — only with feature branches (question 5): the factory starts implementing no new story while this many await review, and still reworks stories sent back and PRs that conflict or fail CI (question 8 lets it also revise stories with review feedback). PRs that wait conflict with each other and re-run CI each time one merges.
-12. **Loop interval**: how often the loop looks for work when it is idle. Default 10 minutes. An iteration still running when the next tick comes is not interrupted, so the interval does not limit how long a story takes.
+   - `max_in_review` — only with feature branches (question 5): the factory starts implementing no new story while this many await review, and still reworks stories sent back and PRs that conflict or fail CI. PRs that wait conflict with each other and re-run CI each time one merges.
+10. **Loop interval**: how often the loop looks for work when it is idle. Default 10 minutes. An iteration still running when the next tick comes is not interrupted, so the interval does not limit how long a story takes.
 
 ## 2. Set up the backend
 
@@ -45,7 +43,7 @@ The factory uses seven statuses (`initial`, `planning`, `awaiting_plan_review`, 
 3. **Validate the resolved values** — what each key ends up as, defaults included, not just the keys the user typed. Names must be distinct across all seven (compare case-insensitively, and lists must not overlap): if `plan_approved` shared a name with `initial`, approved items would look unplanned and the claim logic would break; if it is `Active` while `in_progress` still defaults to a list containing `Active`, an item the implementer just claimed would look plan-approved. Ask again on a clash.
 4. **Warn before pointing `plan_approved` at a status that already holds items** — only when it is mapped to a name that is neither the default nor already in the existing config. Count the items in it (a JQL or WIQL count; a status that does not exist yet counts as zero, even where the query errors) and, when there are any, show the number and ask for confirmation: the implementer picks up everything in that status as soon as the loop starts.
 5. **Azure DevOps only:** run the backend doc's *Checking the mapping* section; it stops with instructions when a mapped state does not exist yet.
-6. **Keep only the differences.** The keys that differ from the defaults go under `statuses:` in the next step; when none differ, write no `statuses:` block.
+6. **Keep only the differences.** The keys that differ from the defaults go under `statuses:` in the next step; when none differ, leave the `statuses:` block commented out.
 
 ## 4. Check the scope and the sprint filter
 
@@ -64,11 +62,11 @@ plan_by_default: false
 auto_plan: false
 feature_branches: false
 review_passes: 2
-auto_revise_plan: false
+auto_revise_plan: false    # not recommended: revise when someone comments, without the story being moved back
 auto_revise_implementation: false
-# review_quiet_period: 15m # optional: auto-revise waits until feedback has been quiet this long; absent = 15m, 0 = no wait
-# plan_lookahead: 5        # optional: next stories plan-next reads as context; absent = 5, 0 = off
-# max_planned_ahead: 5     # optional WIP limits; absent = no limit
+review_quiet_period: 15m   # auto-revise waits until feedback has been quiet this long; 0 = no wait
+plan_lookahead: 5          # next stories plan-next reads as context; 0 = off
+# max_planned_ahead: 5     # WIP limits; commented out = no limit
 # max_in_review: 3
 loop_interval: 10m
 # jira and azure-devops only:
@@ -85,14 +83,14 @@ github_username: octocat
 azure_devops_org: https://dev.azure.com/myorg
 azure_devops_user: me@example.com
 azure_devops_team: Microfactory     # optional: the team whose areas (and sprint) the factory works in
-# jira and azure-devops only, optional — write it only for statuses that differ from the
+# jira and azure-devops only, optional — uncomment it only for statuses that differ from the
 # defaults (a name or a list; ~ skips planning, in_progress or in_review). Example:
 # statuses:
 #   plan_approved: Ready
 #   in_progress: Active
 ```
 
-Include only the keys relevant to the chosen backend. If a config file already exists, show it — its `statuses:` block included — and ask before overwriting. An older file's `deep_review` is replaced by `review_passes`: `false` becomes 0, `true` becomes 2.
+Write every setting that applies to the chosen backend, so the user can see what there is to change: the ones the interview does not ask about at the values above, and the optional ones that are not used commented out. If a config file already exists, show it — its `statuses:` block included — and ask before overwriting; settings it already has that the interview does not ask about keep their values. An older file's `deep_review` is replaced by `review_passes`: `false` becomes 0, `true` becomes 2.
 
 ## 6. Start the loop
 
