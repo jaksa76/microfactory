@@ -52,7 +52,7 @@
   - Note: split from TODO-71. In a client project's feature, 5 of 6 PRs conflicted with develop when opened, so Azure DevOps queued no build for hours.
 - [p] TODO-71 [needs-plan] - work-next: resolve the conflicts of a story's open PR before starting new work, whatever `auto_revise_implementation` says, without hiding unanswered review comments
   - Note: depends on TODO-83. Band 2 ("finish what is in flight") of the merged loop, TODO-59.
-- [?] TODO-84 [needs-plan] - review-feedback: a failing CI check on a story's PR counts as unaddressed feedback, and running checks keep the review round open (with `auto_revise_implementation`)
+- [p] TODO-84 [needs-plan] - review-feedback: a failing CI check on a story's PR counts as unaddressed feedback, and running checks keep the review round open (with `auto_revise_implementation`)
   - Note: split from TODO-71, and depends on it.
 - [ ] TODO-72 - [needs-plan] review-code: use Claude's code-review skill when it is available
 - [ ] TODO-77 - [needs-plan] add refactoring steps in the process

@@ -10,7 +10,8 @@ the failure is as clear a request for a change as a comment.
 - A **running check** keeps the review round open, so its result and the comments are handled in one
   revision.
 - It follows `auto_revise_implementation`, because fixing CI changes code under review. With the setting off,
-  failing checks are read only when a person sends the story back.
+  failing checks are read only when a person sends the story back. The one exception is a check that fails
+  after the factory's own conflict-only merge (TODO-71): that is fixed whatever the setting says.
 - It stops after two failed attempts and asks a person.
 
 **Depends on TODO-71**, which fixes how `review-feedback` finds the last change, and handles conflicting PRs.
@@ -24,7 +25,11 @@ the failure is as clear a request for a change as a comment.
   changes.
 - `revise-story` fixes all the feedback in one commit and one push per branch.
 - `fix-pipelines` handles failures on the **default** branch. A check that is red there is not the PR's to fix.
-- After TODO-71, a `**Blocked**` story is not picked up again until a person sends it back, on every backend.
+- A `**Blocked**` story is In Progress, so it is not picked up again until a person sends it back. On the
+  `todo` backend `[>]` means both In Progress and In Review, and TODO-71 leaves blocked stories out only
+  for conflicts. This story extends that to feedback (see *Finding candidates*).
+- A conflict-only run (TODO-71) does not run the full test suite. It relies on the PR's CI, so somebody has
+  to react when that CI fails.
 
 **Depends on:** TODO-71
 
@@ -85,6 +90,21 @@ Rules:
 - Each failing check is returned with its name, the PR, the commit and the link.
 - When checks cannot be read, say so in one line and continue with the other sources.
 
+### Finding candidates (`work-next`, row 1)
+
+- **After a conflict-only merge, whatever `auto_revise_implementation` says.** The merge commit of a
+  conflict-only run carries the trailer `Conflict-only: <default branch>`. A story in review is a candidate
+  when a check fails on a PR whose latest commit has that trailer, or is a `Fixes-check` commit (below) with
+  nothing but such commits between it and that merge. Read the trailers with `git log` first, and ask the
+  host only about the PRs that match.
+- With the setting off, that story is handed over marked **checks only**: `revise-story` fixes the failing
+  checks, and leaves review comments untouched and unaddressed.
+- **A blocked story is never a candidate.** On the `todo` backend, leave out a story whose last note is a
+  `**Blocked**` one, for feedback and failing checks as well as for conflicts. A failing check stays
+  unaddressed, so it would otherwise bring the story back in every iteration. A person sending the story
+  back (`[ ]` or `[p]`) lifts this: it is then claimed as a story sent back, and when that run returns it to
+  review it adds a note, so the `**Blocked**` one is no longer the last.
+
 ### Fixing them (`revise-story`)
 
 Step 2 also reads the evidence for each failing check: `gh run view <run-id> --log-failed` (the run id is in
@@ -115,6 +135,10 @@ other feedback, push that, then block the story. The `**Blocked**` note names th
 and what was tried. When a person sends the story back, the limit does not apply to that run, so it gets
 one new attempt.
 
+**Alternatives.** One alternative whose check cannot be fixed does not stop the others: fix and push those
+first. The story still stays In Progress, and the `**Blocked**` note also lists the PRs that are ready to
+review.
+
 **Markers are not replies.** In *What counts*, `**Check re-run**` joins `**Blocked**` (TODO-71) as a factory
 comment that answers no feedback.
 
@@ -123,21 +147,24 @@ comment that answers no feedback.
 - **`skills/review-feedback/SKILL.md`**: the `description`; the new source and its table; *What counts* (feedback
   is no longer only what a person wrote; the rules above; the marker); *Is the round over*.
 - **`skills/revise-story/SKILL.md`**: the `description` and introduction; step 2 (evidence, and the second reason
-  to merge the default branch); step 3 (the table of causes); step 4 (trailer, no reply, limit).
+  to merge the default branch); step 3 (the table of causes); step 4 (trailers, no reply, limit, alternatives, the
+  note on `todo`); the **checks only** mark.
 - **`skills/work-next/SKILL.md`**
   - *Row 1, With feedback*: feedback includes failing checks. "Its review is pending or approved" no
     longer covers every story left alone; add running checks and checks that also fail on the default
-    branch.
-  - Step 4: the hand-over says that the story was picked up in review, which the limit needs.
+    branch. Add the two rules of *Finding candidates*.
+  - Step 4: the hand-over says that the story was picked up in review, which the limit needs, and
+    passes the **checks only** mark.
   - Step 5: the idle line names the PRs held by a check that also fails on the default branch, since that
     needs `fix-pipelines` or a person.
 - **`skills/implement-next/SKILL.md`**: the `description` and step 3, where they define what brings a story back;
-  step 4 passes on that it was picked up in review.
+  step 4 passes on that it was picked up in review, and the **checks only** mark.
 - **`skills/init-factory/SKILL.md`**: the question about `auto_revise_implementation` (question 8) also mentions
   failing CI.
 - **`docs/ARCHITECTURE.md`**: the `review-feedback` and `revise-story` paragraphs, the row 1 cell, and the comment
   on the setting in the sample config.
-- **`README.md`**: *Workflow* item 5: with the setting on, failing CI is enough too.
+- **`README.md`**: *Workflow* item 5: with the setting on, failing CI is enough too, and CI that fails after
+  the factory's own conflict merge always is.
 
 Not changed: `tasks`, the backend docs, the claim protocol, `revise-plan` and `fix-pipelines`. No new config
 setting.
@@ -160,6 +187,8 @@ Use a scratch GitHub repository with the `todo` backend, `feature_branches: true
 | That story is sent back | one new attempt |
 | An optional check fails while the required ones pass | not a candidate |
 | The setting is off | not a candidate; once sent back, the check is fixed |
+| The setting is off; a check fails after a conflict-only merge, and the PR has an unanswered comment | the check is fixed; the comment gets no reply and still counts as unaddressed |
+| `make-alternatives` story: the checks of two PRs fail, one cannot be fixed | the other is fixed and pushed; the `**Blocked**` note lists the PRs ready to review |
 
 **Before writing the Azure column into the skill**, run `az repos pr policy list` on a real PR with a build
 policy. Microsoft documents the fields and statuses for the REST API, but not the CLI's output, and does
@@ -178,6 +207,5 @@ Then read each changed file end to end.
 - **More calls to the host.** One per open PR in review in each iteration, plus one per failing check.
   `max_in_review` bounds it.
 - **Overlap with TODO-80 and TODO-81.** They change the review steps, which this story only uses.
-- **Questions for the reviewer**, with the default the implementer takes:
-  1. Is two hours right for ignoring a running check? Default: yes, fixed, with no setting.
-  2. Are two attempts right before a person is asked? Default: yes.
+- **Settled in review:** a running check is ignored after two hours, and a person is asked after two failed
+  attempts. Both are fixed values, with no setting.
