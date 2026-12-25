@@ -107,7 +107,7 @@ Leave out a heading that would be empty; in direct mode *Open review findings* a
 
 ### Run the full tests
 
-Once the last pass's findings are fixed, and before the commit, run the project's full test suite, and the e2e tests covering the affected area if the project has any that can run in this environment. This happens whether or not the review changed anything: it is the iteration's only full run. They must pass; a failure this change did not cause is a pre-existing problem, handled as above.
+Once the last pass's findings are fixed, and before the commit, run the project's full test suite, and the e2e tests covering the affected area if the project has any that can run in this environment. This happens whether or not the review changed anything: it is the iteration's only full run, unless the calling skill has to resolve a conflict before it pushes. They must pass; a failure this change did not cause is a pre-existing problem, handled as above.
 
 Fix what fails, running the affected tests as you go, then run the full tests again. The passes did not see these fixes:
 

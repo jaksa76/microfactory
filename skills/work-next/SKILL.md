@@ -1,6 +1,6 @@
 ---
 name: work-next
-description: Run one iteration of the microfactory loop — pick the most valuable next piece of work from a table of work types in priority order (revise an implementation sent back or with review feedback, revise a plan, keep one plan in front of the reviewer, implement a story, plan ahead), and hand it to the skill that does it (implement-next, plan-next). Finishes work in flight before starting new work, respects the WIP limits and the stories' dependencies. Intended as the /loop target started by /microfactory:start; also used by plan-next and implement-next, restricted to their own work, when they run without an issue key.
+description: Run one iteration of the microfactory loop — pick the most valuable next piece of work from a table of work types in priority order (revise an implementation sent back, with review feedback, or whose PR conflicts or fails CI, revise a plan, keep one plan in front of the reviewer, implement a story, plan ahead), and hand it to the skill that does it (implement-next, plan-next). Finishes work in flight before starting new work, respects the WIP limits and the stories' dependencies. Intended as the /loop target started by /microfactory:start; also used by plan-next and implement-next, restricted to their own work, when they run without an issue key.
 ---
 
 # Work on the next thing
@@ -27,7 +27,7 @@ Go down the table and take the **first row that has a candidate**. Within a row,
 
 | # | Work | Candidates | Limit | Handed to |
 |---|---|---|---|---|
-| 1 | Revise an implementation | stories sent back from review; with `auto_revise_implementation: true`, stories in review with feedback (below) | none | `implement-next` |
+| 1 | Revise an implementation | stories sent back from review; with `auto_revise_implementation: true`, stories in review with feedback; stories in review with a stuck PR (below) | none | `implement-next` |
 | 2 | Revise a plan | plans sent back; with `auto_revise_plan: true`, plans awaiting review with feedback (below) | none | `plan-next` |
 | 3 | Keep one plan in front of the reviewer | `tasks find planning`, only while `tasks count awaiting_plan_review` is 0 | `max_planned_ahead` | `plan-next` |
 | 4 | Implement a story | `tasks find implementation`, without the stories of row 1 and those whose dependencies are not implemented (below) | `max_in_review` | `implement-next` |
@@ -35,7 +35,8 @@ Go down the table and take the **first row that has a candidate**. Within a row,
 
 **Row 1 — implementations to revise.**
 - *Sent back:* the stories `tasks find implementation` returns that already have a feature branch. List the branches once (`git ls-remote --heads origin "feature/*"`) and match `feature/<KEY>` and `feature/<KEY>-<slug>`. A human moved them back to the status implementation starts from — after a review, or after doing the `needs-human` tasks a blocked story waited for — so they are taken whether or not `review-feedback` finds anything new; `implement-next` tells a revision from a resumed blocked story.
-- *With feedback* (only with `auto_revise_implementation: true`; a missing key means false): list the stories in review with `tasks find implementation-review`, and check each with the `review-feedback` skill for `implementation <KEY>`. A story is a candidate when it has unaddressed feedback **and** its review round is over. A story whose round is still open is skipped, so a later iteration takes up all of its feedback at once. A story with no unaddressed feedback is left alone: its review is pending or approved, and merging is a human's call.
+- *With feedback* (only with `auto_revise_implementation: true`; a missing key means false): list the stories in review with `tasks find implementation-review`, and check each with the `review-feedback` skill for `implementation <KEY>`. A story is a candidate when it has unaddressed feedback **and** its review round is over. A story whose round is still open is skipped, so a later iteration takes up all of its feedback at once. A story with no unaddressed feedback is left alone, unless its PR is stuck: its review is pending or approved, and merging is a human's call.
+- *Stuck* (whatever `auto_revise_implementation` says, since getting a PR moving answers no reviewer): stories in review (`tasks find implementation-review`) with an open PR that cannot move forward, because it conflicts with the default branch or its CI fails. Leave a failure alone when the default branch fails the same way: it is not the PR's to fix. Leave an alternative alone when another alternative of its story is already merged: the reviewer has chosen. Look without changing the checkout.
 
 **Row 2 — plans to revise.** The same split:
 - *Sent back:* the stories `tasks find planning` returns that already have a plan on the branch plans are published to — the default branch unless a `plan-next` override names another (`git ls-tree --name-only origin/<branch> plans/`, matching `plans/<KEY>.md` or, on the `todo` backend, `plans/<KEY>-<slug>.md`). Plans are always read from there, never from the checkout, which may be on another branch.
@@ -68,9 +69,9 @@ The limits are soft. Concurrent sessions can each count N−1 and claim, oversho
 Hand the chosen candidate to its skill — `implement-next` for rows 1 and 4, `plan-next` for rows 2, 3 and 5 — with its key, marked as chosen by `work-next`, and with how to claim it:
 
 - **A candidate from `tasks find planning` or `tasks find implementation`** (rows 1 and 2 sent back, rows 3, 4 and 5): `claim <planning|implementation> among <key>`. This runs the claim protocol over a fresh `find`, so an item another session took while this one was choosing is no longer a candidate, and an empty result counts as a lost race.
-- **A candidate in review with feedback** (rows 1 and 2): `tasks view <key>` first; if it is assigned or has left `In Review` / `Awaiting Plan Review`, that is a lost race. Otherwise `claim <planning|implementation> <key>`.
+- **A candidate in review, with feedback or a stuck PR** (rows 1 and 2): `tasks view <key>` first; if it is assigned or has left `In Review` / `Awaiting Plan Review`, that is a lost race. Otherwise `claim <planning|implementation> <key>`. For a stuck PR, say so and what is wrong with it, and whether there is feedback to address too: only with `auto_revise_implementation: true`, when it is unaddressed and its round is over.
 
-In a restricted run, return the key to the calling skill, which claims it. Otherwise load the skill and follow it from its first step: it prepares the checkout, claims the key as above, and does the work, handing over in turn to `revise-story`, `revise-plan` or `implement-alternatives` where its own steps say so.
+In a restricted run, return the key to the calling skill, with what is said about it above; that skill claims it. Otherwise load the skill and follow it from its first step: it prepares the checkout, claims the key as above, and does the work, handing over in turn to `revise-story`, `revise-plan` or `implement-alternatives` where its own steps say so.
 
 If the claim is lost to another worker, come back here and take the next candidate: the next one in the same row, then the rows below. A lost race never ends the iteration with nothing done. Nothing else brings the iteration back here. Once a claim succeeds, the work belongs to the skill that claimed it, which ends the iteration.
 
@@ -88,10 +89,10 @@ Include only the parts that apply: the plans waiting in `Awaiting Plan Review`, 
 
 ## Adding a work type
 
-More kinds of work belong in this table: hotfixes, fixing the overnight test failures, keeping PRs mergeable, refining stories, turning production signals into stories. A new work type is a row, placed by the first band it fits in this order:
+More kinds of work belong in this table: hotfixes, fixing the overnight test failures, refining stories, turning production signals into stories. A new work type is a row, placed by the first band it fits in this order:
 
 1. **Production is broken** — nothing else the factory delivers matters while users are affected.
-2. **Finish what is in flight** — rows 1–2: revisions, and anything that unblocks a PR already in review.
+2. **Finish what is in flight** — rows 1–2: revisions, and getting a stuck PR moving.
 3. **Keep the shared line green** — a red default branch or nightly run affects every PR and every person, so it goes before new work.
 4. **Feed the human** — row 3.
 5. **Start new work** — rows 4–5.

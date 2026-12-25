@@ -48,7 +48,7 @@
 - [x] TODO-61 - add a licence [needs-plan]
 - [x] TODO-63 - add an icon [needs-plan]
 - [x] TODO-76 - [needs-plan] identify steps common to several skills and consider extracting them into their own skills
-- [p] TODO-83 [needs-plan] - keep a story's PR moving: resolve conflicts with the default branch before pushing, and fix conflicts and failing CI on PRs in review before starting new work
+- [x] TODO-83 [needs-plan] - keep a story's PR moving: resolve conflicts with the default branch before pushing, and fix conflicts and failing CI on PRs in review before starting new work
   - Note: replaces TODO-71 and TODO-84. In a client project's feature, 5 of 6 PRs conflicted with develop when opened, so Azure DevOps queued no build for hours.
 - [ ] TODO-72 - [needs-plan] review-code: use Claude's code-review skill when it is available
 - [ ] TODO-77 - [needs-plan] add refactoring steps in the process

@@ -37,7 +37,7 @@ picks up the ones that conflict.
 
 > *Stuck:* a story in review with an open PR that cannot move forward, because it conflicts with the default
 > branch or its CI fails (and does not fail the same way on the default branch). Look without changing the
-> checkout. Skip a blocked story: on the `todo` backend, one whose last note is a `**Blocked**` one.
+> checkout. Leave an alternative alone when another one of its story is already merged.
 
 It is claimed like a story in review with feedback. The hand-over says that the PR is stuck, and whether there
 is feedback to address too.
@@ -46,12 +46,16 @@ is feedback to address too.
 
 > Fix what blocks the PR, and push. Never weaken a check to make it pass. For a conflict alone, run only the
 > tests the conflict affects: the PR's CI runs the full suite. Leave review comments alone, without replying,
-> unless you were also handed feedback to address. If the branch's history shows that an earlier attempt at the
-> same problem failed, or you cannot fix it, leave the story In Progress with the `**Blocked**` note.
+> and mark every commit but a merge with an `Unblocks-PR` trailer, unless you were also handed feedback to address. If the branch's history or the PR's
+> earlier CI runs show that an attempt at the same problem already failed, or you cannot fix it, leave the story In Progress with the `**Blocked**` note.
 
 - With several alternatives, fix the ones that can be fixed before blocking the story.
-- On the `todo` backend, returning a story to review after a `**Blocked**` note adds a note, so the
-  `**Blocked**` one is no longer the last.
+- A conflict's resolution is not reviewed. The tests check it, and the PR description names the files.
+
+**The `todo` backend** has one checkbox for In Progress and In Review, so a blocked story looks like one in
+review. `backends/todo.md` settles it, and the skills stay backend-agnostic: an item with a `**Blocked**` note
+and no later `**Back in review**` one is not eligible for implementation review, and the transition to In Review adds
+that second note. A story's own status and notes are committed on the default branch, where sessions read them.
 
 **`review-feedback`, *What counts*.** This one stays precise, because it is an existing bug that loses comments.
 "The last change to the work" is the latest commit on the branch, and a merge of the default branch is such a
@@ -60,6 +64,8 @@ button causes this today.
 
 - Leave merges out:
   `git log -1 --first-parent --no-merges --format=%cI origin/<default>..origin/<branch>`.
+- Leave out commits with an `Unblocks-PR` trailer too (`--invert-grep --grep='^Unblocks-PR:'`): a fix for CI
+  alone would hide the open comments in the same way.
 - A `**Blocked**` note is not a reply to feedback.
 - So `revise-story` never puts a fix inside a merge commit.
 
@@ -75,10 +81,13 @@ button causes this today.
   ("keeping PRs mergeable" is no longer a future row).
 - **`skills/shared/build-change.md`**, *Run the full tests*: "it is the iteration's only full run" is no longer
   always true.
+- **`skills/tasks/backends/todo.md`**: blocked items, as above.
 - **`docs/ARCHITECTURE.md`**: the `revise-story`, `review-feedback` and *The loop* sections.
+- **`skills/init-factory/SKILL.md`**: the question about `auto_revise_implementation` says that stuck PRs are fixed either
+  way.
 - **`README.md`**: *Workflow* item 5: the factory fixes conflicts and failing CI on PRs in review by itself.
 
-Not changed: `tasks`, the backend docs, the claim protocol, `implement-alternatives`, `fix-pipelines`. No new
+Not changed: `tasks` and the other backend docs, the claim protocol, `implement-alternatives`, `fix-pipelines`. No new
 config setting and no new shared file.
 
 ## Verification
@@ -92,6 +101,7 @@ Use a scratch GitHub repository with the `todo` backend, `feature_branches: true
 | It moves with a conflict | the conflict is resolved before the push; the PR is mergeable and its workflow runs |
 | `auto_revise_implementation` off; a PR in review conflicts and has an unanswered comment | the conflict is resolved, nothing is posted, and `review-feedback` still reports the comment |
 | CI fails on a PR in review because of the change | it is fixed without weakening the check |
+| The same PR also has an unanswered comment, setting off | `review-feedback` still reports the comment after the fix |
 | CI fails the same way on the default branch | the story is left alone |
 | A problem that cannot be fixed | a `**Blocked**` note; the next iteration does not pick the story again |
 | "Update branch" pressed on GitHub after a comment | the comment still counts as unaddressed |
