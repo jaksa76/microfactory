@@ -48,12 +48,8 @@
 - [x] TODO-61 - add a licence [needs-plan]
 - [x] TODO-63 - add an icon [needs-plan]
 - [x] TODO-76 - [needs-plan] identify steps common to several skills and consider extracting them into their own skills
-- [p] TODO-83 [needs-plan] - before pushing a story's branch for a PR, check it for conflicts with the default branch, and merge, resolve and re-test when it has any
-  - Note: split from TODO-71. In a client project's feature, 5 of 6 PRs conflicted with develop when opened, so Azure DevOps queued no build for hours.
-- [p] TODO-71 [needs-plan] - work-next: resolve the conflicts of a story's open PR before starting new work, whatever `auto_revise_implementation` says, without hiding unanswered review comments
-  - Note: depends on TODO-83. Band 2 ("finish what is in flight") of the merged loop, TODO-59.
-- [p] TODO-84 [needs-plan] - review-feedback: a failing CI check on a story's PR counts as unaddressed feedback, and running checks keep the review round open (with `auto_revise_implementation`)
-  - Note: split from TODO-71, and depends on it.
+- [p] TODO-83 [needs-plan] - keep a story's PR moving: resolve conflicts with the default branch before pushing, and fix conflicts and failing CI on PRs in review before starting new work
+  - Note: replaces TODO-71 and TODO-84. In a client project's feature, 5 of 6 PRs conflicted with develop when opened, so Azure DevOps queued no build for hours.
 - [ ] TODO-72 - [needs-plan] review-code: use Claude's code-review skill when it is available
 - [ ] TODO-77 - [needs-plan] add refactoring steps in the process
 - [?] TODO-80 [needs-plan] - review-code: skeptic agents try to refute each finding before it is fixed, so no finding is set aside by the agent that wrote the change

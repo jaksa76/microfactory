@@ -43,7 +43,7 @@ Without a `dashboard` key in the config, nothing changes.
 
 **Not checked:** writing from an unattended loop, and from its subagents. See *Build order*, step 1.
 
-**Other plans.** TODO-71, TODO-80, TODO-81, TODO-83 and TODO-84 change some of the same skills. This story only adds
+**Other plans.** TODO-80, TODO-81 and TODO-83 change some of the same skills. This story only adds
 paragraphs to them and needs none of them, so it has no `Depends on` line. See *Risks*.
 
 ## Choices
@@ -379,8 +379,8 @@ Test `tasks history` on each backend that is available, and report the others as
 - **An agent's clock.** Times must come from the system clock. Machines with wrong clocks show wrong durations.
 - **The tools differ or are missing** in other clients, including Copilot and Codex. The factory works as before
   there.
-- **Overlap with plans in flight.** TODO-80 and TODO-81 change `review-code` and `build-change.md`; TODO-71, TODO-83 and
-  TODO-84 change `work-next`, `implement-next` and `revise-story`. Whichever lands second merges short added
+- **Overlap with plans in flight.** TODO-80 and TODO-81 change `review-code` and `build-change.md`; TODO-83
+  changes `work-next`, `implement-next` and `revise-story`. Whichever lands second merges short added
   paragraphs. If TODO-80 lands first, count its refuted findings as set aside.
 - **Questions for the reviewer**, with the default the implementer takes:
   1. One story, or four along the build order? Default: one, stopping at a finished step if it grows too large.
