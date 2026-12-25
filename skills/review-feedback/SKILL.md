@@ -27,8 +27,8 @@ A **review that requests changes** is feedback even when it carries no text. On 
 
 Feedback is **unaddressed** when it is newer than both:
 
-- **the last change to the work** — the latest commit on the branch a PR or commit comment belongs to, or for an issue comment the latest commit across the story's branches; for a plan, the latest commit that touched `plans/<KEY>.md`;
-- **your last reply in the same place** — the same PR, the same commit, or the issue.
+- **the last change to the work** — the latest commit on the branch a PR or commit comment belongs to, or for an issue comment the latest commit across the story's branches; for a plan, the latest commit that touched `plans/<KEY>.md`. On a story's branch, leave out the commits that answer no feedback: merges, and the ones that only got a stuck PR moving again (`revise-story` marks them with an `Unblocks-PR` trailer): `git log -1 --first-parent --no-merges --invert-grep --grep='^Unblocks-PR:' --format=%cI origin/<default>..origin/<branch>`;
+- **your last reply in the same place** — the same PR, the same commit, or the issue. A `**Blocked**` note is not a reply: it reports the story's state.
 
 The second condition is what lets a revision answer a point without changing anything: the reply is pushed nowhere, and without it that point would look new forever. So a revision replies where the feedback was left.
 
